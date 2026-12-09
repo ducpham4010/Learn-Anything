@@ -1,6 +1,35 @@
 # 05 · Event time và watermark
 
-Đọc [EventTimeJob.java](../_shared/src/main/java/learn/flink/advanced/EventTimeJob.java). Cùng một dãy event time `1000, 4000, 12500, 7000, 18000, 8000` được đọc theo thứ tự đến. Generator phát watermark ngay sau từng record dựa trên `maxTimestamp - delayMs - 1`. Probe in watermark đang có tại lúc record đi qua, trước watermark do chính record đó tạo ra. [Generating Watermarks](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/event-time/generating_watermarks/)
+Thiết bị có thể ghi reading ở giây thứ 7 nhưng gửi sau reading của giây thứ 12,5. Bài này cho cùng một chuỗi đến sai thứ tự chạy với hai độ trễ watermark để thấy downstream xem thời gian sự kiện đã tiến tới đâu. [Mã EventTimeJob](../_shared/src/main/java/learn/flink/advanced/EventTimeJob.java) · [Kiến trúc các lab](../ARCHITECTURE.md)
+
+## Ba mốc thời gian cần phân biệt
+
+| Mốc | Trong lab |
+| --- | --- |
+| Event time | Timestamp của reading, lấy từ `reading.f1` |
+| Thứ tự đến | Thứ tự `1000, 4000, 12500, 7000, 18000, 8000` được source phát |
+| Processing time | Đồng hồ của runtime khi xử lý. Replay dữ liệu cũ vẫn giữ nguyên event time |
+
+`assignTimestampsAndWatermarks` gán timestamp vào record và chạy generator. Generator trong bài lưu timestamp lớn nhất, rồi phát `maxTimestamp - delayMs - 1` ngay sau mỗi record. Ví dụ ngay sau event 12.500 ms, watermark thành 10.499 hoặc 6.499 tùy cấu hình. Record đến kế tiếp là 7.000 ms, nên probe ở downstream ghi lại hai mốc đó. Record 7.000 không làm giảm `maxTimestamp`.
+
+```mermaid
+sequenceDiagram
+    participant S as Source
+    participant G as Timestamp và watermark
+    participant P as Watermark probe
+    S->>G: Reading 12.500
+    G->>P: Phát reading 12.500
+    G->>P: Phát watermark 10.499
+    S->>G: Reading 7.000
+    G->>P: Phát reading 7.000
+    Note over P: Probe in watermarkBefore 10.499
+```
+
+### Khi có nhiều input
+
+Watermark downstream đi theo mốc nhỏ nhất của các kênh đang hoạt động. Nếu hai kênh lần lượt ở 10.499 và 6.499, downstream mới tiến tới 6.499. Khi kênh thứ hai được đánh dấu idle, nó tạm thời không giữ watermark lại. Lab chạy parallelism 1 để cô lập tác động của `delayMs`. Trong luồng live, chiến lược có thể phát theo chu kỳ và cấu hình idleness cho nguồn bị im lặng. [Generating Watermarks](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/event-time/generating_watermarks/)
+
+## Thực hành
 
 ```bash
 docker compose build jobmanager
@@ -22,6 +51,14 @@ docker compose logs taskmanager | grep 'watermark>'
 | 8.000 | 15.999 | 11.999 |
 
 Khi delay là 6.000 ms, timestamp 7.000 vẫn lớn hơn watermark 6.499 tại thời điểm event đó tới. So sánh này giúp diễn giải thời điểm window đóng ở bài kế tiếp. Watermark downstream với nhiều kênh chịu ảnh hưởng của kênh đang hoạt động chậm nhất. Với nguồn live, thử dùng `forBoundedOutOfOrderness(...).withIdleness(...)` để xử lý partition im lặng và xem tác động tới độ trễ.
+
+## Tự kiểm tra bằng hai record
+
+- **Reading 7.000 vượt qua watermark nào?** Với delay 2.000, watermark đã ở 10.499. Với delay 6.000, watermark mới ở 6.499. Bài window sẽ dùng mốc này để giải thích lúc nào cửa sổ phát kết quả.
+- **Reading 8.000 có làm watermark lùi?** Không. Sau 18.000, max vẫn là 18.000 nên watermark lần lượt giữ 15.999 hoặc 11.999.
+- **Vì sao reading đầu có thể in `-9223372036854775808`?** Đó là `Long.MIN_VALUE` trước watermark đầu tiên. Probe đọc watermark đã nhận **trước** khi generator phát watermark do reading hiện tại tạo ra. [Bài 06 · Window](../06-windows/README.md)
+
+## Kết thúc lab
 
 ```bash
 docker compose down

@@ -2,6 +2,8 @@
 
 **15 bài lab, khoảng 8–10 giờ.** Mỗi bài có `compose.yaml` và tên Compose project riêng. Các bài dùng chung image chứa code Java để chỉ cần build một lần. Các bài Kafka tự dựng broker KRaft và tạo topic riêng trong Compose project của bài đó.
 
+**Đọc trước khi chạy lab.** [Kiến trúc Flink trong khóa học](ARCHITECTURE.md) giải thích CLI submit job ra sao, JobManager lập lịch lên TaskManager thế nào, và state nằm ở đâu khi checkpoint hoặc restore. Trong từng bài, đọc sơ đồ Mermaid, lần theo dữ liệu mẫu trong Java rồi đối chiếu với log, UI hoặc Kafka.
+
 | Bài | Thí nghiệm |
 | --- | --- |
 | [01. DataStream và map](01-datastream-map/README.md) | Quan sát số record, đổi schema và thử Java type inference |

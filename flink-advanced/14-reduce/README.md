@@ -1,6 +1,31 @@
 # 14 · reduce và rolling aggregation
 
-Đọc [ReduceJob.java](../_shared/src/main/java/learn/flink/advanced/ReduceJob.java). `keyBy` tách state theo thiết bị. `reduce` nhận kết quả trước đó và record mới, trả cùng kiểu `Tuple2<String, Integer>`. Với keyed stream không có window, mỗi reading phát một kết quả lũy kế. Reading đầu mỗi key tự trở thành giá trị ban đầu. [DataStream Operators](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/)
+Cùng một luồng tốc độ, bạn muốn có **tổng hoặc giá trị lớn nhất ngay sau mỗi reading của từng xe**. `reduce` hợp với bài toán vì giá trị đang tích lũy, record mới và kết quả đều dùng cùng kiểu. [Mã ReduceJob](../_shared/src/main/java/learn/flink/advanced/ReduceJob.java) · [Kiến trúc các lab](../ARCHITECTURE.md)
+
+## Rolling reduce giữ gì cho mỗi key?
+
+`keyBy(reading -> reading.f0)` nhóm theo device ID. Flink lưu aggregate trước của key. Với reading đầu tiên, Flink dùng chính reading làm aggregate và phát ngay. Từ lần sau, `reduce((previous, next) -> ...)` kết hợp aggregate trước với reading mới, lưu kết quả và phát record cùng kiểu `Tuple2<String, Integer>`.
+
+```mermaid
+flowchart TD
+    I["Reading của một xe"] --> K["keyBy device ID"]
+    K --> D{"Key có aggregate trước đó?"}
+    D -->|Chưa| F["Dùng reading đầu làm aggregate"]
+    D -->|Có| R["Kết hợp previous và next"]
+    F --> U["Lưu state của key"]
+    R --> U
+    U --> O["Phát một giá trị lũy kế"]
+```
+
+| Lượt nhận cho `bike-01` | `previous` ở chế độ sum | Reading mới | Giá trị được phát |
+| --- | ---: | ---: | ---: |
+| 1 | Chưa có | 10 | 10 |
+| 2 | 10 | 2 | 12 |
+| 3 | 12 | 18 | 30 |
+
+Giá trị `12` là tổng tại thời điểm đọc xong record thứ hai. Consumer xử lý bản cập nhật lũy kế cho cùng key có thể giữ giá trị mới nhất. Nếu sum/max dùng window, quy tắc thời gian và thời điểm phát kết quả phụ thuộc window và trigger. [DataStream Operators](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/) · [Bài 06 · Window](../06-windows/README.md)
+
+## Thực hành
 
 ```bash
 docker compose build jobmanager
@@ -20,7 +45,20 @@ docker compose logs taskmanager | grep -E 'sum>|max>'
 | `bike-01` | 10, 2, 18 | 10, 12, 30 | 10, 10, 18 |
 | `bike-02` | 7, 6 | 7, 13 | 7, 7 |
 
-**Tự thử.** Đổi parallelism lên 2 và đối chiếu từng key. Record giữa hai keys có thể xen kẽ theo thứ tự khác khi chúng tới những subtask khác nhau. Nếu muốn tính trung bình theo window, cần lưu cả số lượng và tổng trong accumulator như [bài 06](../06-windows/README.md).
+**Tự thử.** Đổi parallelism lên 2 và đối chiếu giá trị cuối của từng key. Các dòng trung gian có thể đến theo thứ tự khác khi nhiều source subtasks chạy. Nếu muốn tính trung bình theo window, cần lưu cả số lượng và tổng trong accumulator như [bài 06](../06-windows/README.md).
+
+## Đọc log lũy kế và giá trị cuối
+
+| Câu hỏi | Cách đối chiếu |
+| --- | --- |
+| Có mấy output trên năm readings? | Năm, vì rolling reduce của lab phát sau từng reading |
+| Vì sao max của `bike-01` in `10` hai lần? | Reading thứ hai là 2, max vẫn bằng 10 và bước reduce vẫn phát giá trị hiện tại |
+| Có thể lấy trung bình bằng `(previous + next) / 2`? | Không. Với 10, 2, 18 phép tính đó ra 12, còn trung bình đúng là 10. Cần lưu cả count và sum |
+| Khi tăng p, cần giữ điều kiện gì để chuỗi trung gian giống hệt? | Cần giữ cùng thứ tự tới của reading trong từng key. Sum/max cuối vẫn như nhau trong mẫu này dù một key nhận record ở thứ tự khác |
+
+Khi chạy p=2, grep theo `bike-01` trước khi so với bảng vì log của hai key có thể xen kẽ.
+
+## Kết thúc lab
 
 ```bash
 docker compose down

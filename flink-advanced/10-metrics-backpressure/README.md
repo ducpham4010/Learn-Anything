@@ -1,6 +1,32 @@
 # 10 · Metrics và backpressure
 
-Đọc [BackpressureJob.java](../_shared/src/main/java/learn/flink/advanced/BackpressureJob.java). Một generator cố phát 400 records/s, mỗi record khoảng 8 KiB. Map ghi counter `lab_processed` sau khi mô phỏng một lời gọi I/O mất 20 ms. Source và map chạy ở hai task riêng để dễ đọc metrics. [Monitoring Back Pressure](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/monitoring/back_pressure/) · [Metrics](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/metrics/)
+Job cố phát 400 records/s, mỗi record khoảng 8 KiB. Một map ở downstream chờ 20 ms mỗi record, nên một subtask xử lý tối đa khoảng 50 records/s trong mô hình này. Bài thực hành chỉ ra cách tìm **bước gây nghẽn** thay vì kết luận từ vị trí đầu tiên có màu cảnh báo trong UI. [Mã BackpressureJob](../_shared/src/main/java/learn/flink/advanced/BackpressureJob.java) · [Kiến trúc các lab](../ARCHITECTURE.md)
+
+## Backpressure truyền ngược ra sao?
+
+Source và map nằm ở hai task nhờ `startNewChain()`. Downstream tiêu thụ chậm làm buffer giữa hai task dần đầy. Khi upstream hết chỗ ghi, nó phải giảm tốc dù khả năng phát theo cấu hình còn dư. Discard sink cuối chỉ bỏ record để độ trễ chủ yếu nằm ở map.
+
+```mermaid
+flowchart TD
+    S["Source muốn phát 400 record mỗi giây"] --> B["Buffer giữa hai task"]
+    B --> M["Map chờ 20 ms mỗi record"]
+    M --> D["Discard sink"]
+    M -.->|Rút dữ liệu chậm| F["Buffer dần đầy"]
+    F -.->|Hết chỗ ghi| P["Source bị backpressure"]
+    P -.->|Giảm tốc phát| S
+```
+
+| Metric | Cách diễn giải trong bài |
+| --- | --- |
+| `backPressuredTimeMsPerSecond` | Số ms mỗi giây task phải chờ vì downstream nhận chậm. Xem ở source |
+| `busyTimeMsPerSecond` | Số ms mỗi giây task đang xử lý. Sleep trong map vẫn chiếm thời gian xử lý task |
+| `idleTimeMsPerSecond` | Số ms mỗi giây task đang chờ input |
+| `numRecordsOutPerSecond` | Throughput thực tế ở một task hoặc subtask, có thể thấp hơn source rate đặt trước |
+| `lab_processed` | Counter do map đăng ký và tăng sau mỗi record. Đọc hiệu hai mẫu của cùng subtask trong cùng lần chạy |
+
+Ba metric thời gian thường cộng xấp xỉ 1.000 ms/s khi có đủ mẫu. Counter tăng dần trong một lần chạy. Khi submit lại, ghi mẫu mới cho job đó. [Monitoring Back Pressure](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/monitoring/back_pressure/) · [Metrics](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/metrics/)
+
+## Thực hành
 
 ```bash
 docker compose build jobmanager
@@ -45,6 +71,18 @@ bash ../_shared/flink-job.sh run BackpressureJob 1 --rate 400 --delay-ms 0
 ```
 
 Backpressure của source giảm và throughput tăng. Thử lại lần ba với `parallelism=2` và `--delay-ms 20`, so tổng throughput của cả hai map subtasks. Sleep mô phỏng I/O đồng bộ, nên high busy time trong thí nghiệm vẫn có thể đi với CPU usage thấp.
+
+## Đọc ba lần chạy như một phép đo
+
+| Lần chạy | Giữ cố định và thay đổi | Dấu hiệu cần xác nhận |
+| --- | --- | --- |
+| p=1, 20 ms | Baseline | Source bị chặn, map bận và counter tăng gần sức xử lý của một subtask |
+| p=1, 0 ms | Chỉ bỏ sleep | Backpressure giảm, throughput tăng dù số slot và parallelism bằng baseline |
+| p=2, 20 ms | Giữ delay, tăng p | Cộng tốc độ của hai map subtasks. Mức lý thuyết là khoảng 100 records/s nếu chia đều |
+
+Ví dụ counter cùng một subtask từ 1.080 lên 1.570 trong 10 giây thì tốc độ trung bình khoảng 49 records/s. Nếu REST ban đầu trả danh sách rỗng, đợi metrics của task được thu thập và dùng vertex ID của **job hiện tại**. Để tìm vertex ID, mở `/jobs/<job-id>` và tìm mục `vertices` có tên `Rate-limited generator`. Nếu source backpressure cao và map busy cao, kiểm tra map trước. Nếu map cũng backpressure cao, đi tiếp về downstream. [Bài 07 · Parallelism](../07-slots-parallelism/README.md)
+
+## Kết thúc lab
 
 ```bash
 docker compose down

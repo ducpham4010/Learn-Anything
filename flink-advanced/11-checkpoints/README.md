@@ -1,6 +1,31 @@
 # 11 · Checkpoint và recovery tự động
 
-Đọc [RecoveryJob.java](../_shared/src/main/java/learn/flink/advanced/RecoveryJob.java). Sequence source phát số, `keyBy` đưa số về tám keys và mỗi key giữ số đếm trong `ValueState`. Job bật periodic checkpoint và fixed-delay restart. Snapshot chứa cả tiến độ nguồn và state của operator. Trong Compose, hai loại Flink process cùng mount volume lưu snapshot. [Checkpointing](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/fault-tolerance/checkpointing/) · [Checkpoint Storage](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/state/checkpoints/)
+Job liên tục đếm readings của tám xe. Mày sẽ cho worker dừng giữa chừng, rồi dùng JobID, metadata checkpoint và số đếm để xác nhận source lẫn state phục hồi về cùng một mốc. [Mã RecoveryJob](../_shared/src/main/java/learn/flink/advanced/RecoveryJob.java) · [Kiến trúc các lab](../ARCHITECTURE.md)
+
+## Checkpoint lưu gì và tái lập job thế nào?
+
+Checkpoint là snapshot nhất quán của tiến độ source và state của operators tại một ranh giới logic. Source Flink lưu tiến độ đọc. Với source sequence của lab, tiến độ là vị trí còn phải đọc của split. `ValueState` giữ bộ đếm cho từng xe. Flink đưa checkpoint barrier qua dataflow, snapshot state tại ranh giới đó và ghi nhận checkpoint hoàn tất sau khi nhận đủ xác nhận. Với nhiều input và aligned checkpoint, operator phối hợp barrier của các input. Job p=1 trong lab được chọn để dễ lần theo record.
+
+```mermaid
+sequenceDiagram
+    participant J as JobManager
+    participant S as Sequence source
+    participant O as Keyed operator
+    participant V as Shared storage
+    J->>S: Trigger checkpoint n
+    S->>V: Lưu tiến độ source
+    S->>O: Phát barrier n
+    O->>V: Lưu ValueState theo key
+    O-->>J: Acknowledge snapshot
+    S-->>J: Acknowledge snapshot
+    Note over J: Checkpoint n hoàn tất khi đủ xác nhận
+    J->>S: Khi restart, khôi phục tiến độ từ n
+    J->>O: Khôi phục state từ n
+```
+
+Sơ đồ giản lược các task và xác nhận của sink. Trong lab, JobManager và TaskManager đều mount `/flink-state`. Checkpoint storage giữ snapshot trên filesystem đó. Restart strategy fixed-delay được đặt trong `RecoveryJob` để job thử chạy lại sau lỗi worker. Hai phần cấu hình giải quyết hai việc: **khi nào thử restart** và **lấy state ở mốc nào**. [Flink Checkpointing](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/fault-tolerance/checkpointing/) · [Checkpoint Storage](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/state/checkpoints/)
+
+## Thực hành
 
 ```bash
 docker compose build jobmanager
@@ -38,6 +63,20 @@ docker compose logs --since "$FROM" taskmanager | grep 'key=bike-0'
 Ví dụ `key=bike-0 input=48 count=7` nhất quán vì key này nhận các số 0, 8, 16, 24, 32, 40, 48. Công thức cho mọi record là `count = floor(input / 8) + 1`. So ID trước và sau restart để nhận ra job đã được phục hồi thay vì submit lại.
 
 **Tự thử.** Chạy lại từ đầu với `--checkpoint-ms 10000`. Sau khi hoàn thành một checkpoint, cho vài record mới đi qua rồi restart worker trước checkpoint kế tiếp. Những records sau snapshot có thể xuất hiện lại trong log. Print sink ghi stdout, nên tính chất exactly-once của checkpoint state không áp dụng lên stdout. Với job nhiều đầu vào, xem thêm alignment time và thử unaligned checkpoints nếu backpressure làm barrier chờ lâu.
+
+## Đọc ba tín hiệu recovery
+
+| Tín hiệu | Kết luận |
+| --- | --- |
+| Job trở về `RUNNING` với cùng JobID | Scheduler restart lần thực thi của job hiện tại |
+| REST `latest.restored` có thông tin checkpoint | Phục hồi từ snapshot. ID được phục hồi có thể mới hơn checkpoint thủ công nếu một periodic checkpoint đã hoàn tất sau đó |
+| Log sau restart giữ bất biến `floor(input / 8) + 1` | State theo key và tiến độ source nhất quán |
+
+Ví dụ snapshot lưu state `bike-0` là 6 sau input 40. Nếu 48 đã được in rồi worker dừng trước checkpoint tiếp theo, Flink có thể đọc lại 48 và in count 7 lần nữa. Stdout giúp nhìn thấy replay. Muốn quan sát khi dữ liệu xuất ra được commit cùng tiến độ xử lý, xem bài Kafka exactly-once.
+
+**Job báo FAILED và không trở lại RUNNING?** Kiểm tra slot, tab **Exceptions**, restart attempts và khả năng đọc snapshot của worker. Nếu `latest.restored` rỗng, kiểm tra có checkpoint `COMPLETED` **trước lúc restart** hay chưa. [Bài 12 · Savepoint](../12-savepoints/README.md) · [Bài 13 · Kafka exactly-once](../13-kafka-exactly-once/README.md)
+
+## Kết thúc lab
 
 ```bash
 bash ../_shared/flink-job.sh cancel "$JOB_ID"

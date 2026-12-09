@@ -1,6 +1,33 @@
 # 09 · Kafka partition, offset và consumer group
 
-Đọc [KafkaJob.java](../_shared/src/main/java/learn/flink/advanced/KafkaJob.java). Job dùng `KafkaRecordDeserializationSchema` lấy partition và offset từ `ConsumerRecord`. Mỗi output có dạng `p=<partition>,offset=<offset>,<payload>`, Kafka output key là `p=<partition>` của record đầu vào. [Flink Kafka Connector](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/datastream/kafka/)
+Bài này theo dõi một record từ Kafka đến Flink và trở lại Kafka. Hai thí nghiệm chính là **job mới đọc tiếp bằng committed offset** và **bốn source subtasks đọc một topic ba partitions**. [Mã KafkaJob](../_shared/src/main/java/learn/flink/advanced/KafkaJob.java) · [Kiến trúc các lab](../ARCHITECTURE.md)
+
+## Ba loại vị trí dễ bị nhầm
+
+| Khái niệm | Nơi xem | Ví dụ |
+| --- | --- | --- |
+| Partition và offset của record | Value do `WithKafkaPosition` tạo từ `ConsumerRecord` | `p=1,offset=2,third` nghĩa là record `third` nằm ở offset 2 của partition 1 bên input |
+| Offset đã commit của consumer group | `kafka-consumer-groups.sh --describe` | `CURRENT-OFFSET=3` trên partition 1 nghĩa là vị trí tiếp theo đã commit là 3 |
+| Vị trí source lưu trong snapshot Flink | Checkpoint/savepoint của job | Khi restore, Flink khôi phục split và vị trí đọc từ snapshot đó |
+
+Mỗi partition có một dãy offsets riêng. Producer trong bài gửi ba giá trị có cùng key `bike-01` nên chúng vào cùng partition theo partitioner mặc định. `KafkaSource` chuyển từng partition thành split và phân công cho reader subtasks. Giá trị đầu ra chứa **partition của input**. Kafka sink tạo key đầu ra `p=<partition>`, còn Kafka chọn partition của topic `results` theo key đó. [Flink Kafka Source](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/datastream/kafka/)
+
+```mermaid
+flowchart TD
+    K["Topic readings với 3 partitions"] --> S["KafkaSource chia partition splits"]
+    S --> T["Source reader tạo value có offset"]
+    T --> O["KafkaSink ghi topic results"]
+    T --> C["Snapshot lưu vị trí từng split"]
+    C --> R["Restore đọc vị trí từ snapshot"]
+    C --> G["Commit offset để theo dõi group"]
+    G --> F["Job mới có thể đọc committed offset"]
+```
+
+### Code chọn vị trí khởi đầu ở đâu?
+
+`setStartingOffsets(...)` nhận kết quả từ `--start`. `earliest` bắt đầu ở offset sớm nhất còn trong broker, có thể lớn hơn 0 sau retention. `committed` lấy vị trí của `--group` khi khởi tạo job mới. Bài tắt Kafka auto-commit và bật checkpoint để KafkaSource commit tiến độ khi checkpoint hoàn tất. Lệnh cancel rồi submit lại trong bài minh họa **job mới từ offset Kafka**, còn bài 11 minh họa quá trình restore state của job từ snapshot. [Bài 11 · Checkpoint](../11-checkpoints/README.md)
+
+## Thực hành
 
 ```bash
 docker compose build jobmanager
@@ -64,6 +91,14 @@ bash ../_shared/flink-job.sh run KafkaJob 4 --group offsets-scale-lab --start ea
 ```
 
 Mở source vertex trong UI và so `numRecordsOut` trên bốn subtasks. Nạp thêm nhiều keys, rồi kiểm tra bằng consumer của topic `readings` với `--property print.partition=true`. Khi cả ba partitions đều có dữ liệu, tối đa ba source subtasks sẽ phát records. Lần này dùng group mới và `earliest` để chủ động replay dữ liệu mẫu, nên topic output có thêm các kết quả từ lượt replay.
+
+## Kiểm chứng từ output và consumer group
+
+Với topic sạch, ba output có cùng trường `p=...` và offsets `0, 1, 2` của partition đó. Nếu đã chạy trước đó, offsets vẫn tăng theo partition, với điểm bắt đầu tùy dữ liệu đã có. Sau checkpoint, nhìn hàng của partition đó trong group và so `CURRENT-OFFSET` với `LOG-END-OFFSET`. Nếu current offset còn đi sau dù record đã xuất hiện ở `results`, đợi source commit và kiểm tra lại trước khi cancel.
+
+**Tự kiểm tra.** Consumer mở với `--from-beginning` đọc lại ba dòng cũ. Kiểm tra số lần payload thực sự được ghi bằng các dòng trong topic `results` và metadata `p=...,offset=...`, thay vì đếm số lần terminal đã hiển thị. Khi p=4, xác nhận đã gửi vào cả ba partitions trước khi kết luận từ chênh lệch `numRecordsOut` giữa các subtasks.
+
+## Kết thúc lab
 
 ```bash
 docker compose down

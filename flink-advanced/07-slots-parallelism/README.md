@@ -1,6 +1,34 @@
 # 07 · Slot, task và parallelism
 
-**Câu hỏi của bài** là slot do đâu quyết định, vì sao job thiếu slot và tăng parallelism làm thay đổi gì. [SlotsJob.java](../_shared/src/main/java/learn/flink/advanced/SlotsJob.java) phát 160 records. Map chờ 75 ms ở mỗi record để mô phỏng một thao tác I/O đồng bộ. Job tắt chaining để thấy ba vertex riêng trong UI.
+Lab phát 160 records và cho mỗi map subtask chờ 75 ms trên một record để mô phỏng I/O đồng bộ. Mày sẽ thay sức chứa cluster và cách nhóm task độc lập với parallelism. Qua đó xác định được job thiếu tài nguyên ở bước lập lịch hay đang chạy nhưng xử lý chậm. [Mã SlotsJob](../_shared/src/main/java/learn/flink/advanced/SlotsJob.java) · [Kiến trúc các lab](../ARCHITECTURE.md)
+
+## Ai đặt số slot và ai quyết định số subtask?
+
+**Operator** là bước logic như Source, Simulated I/O hay Print. Đặt parallelism 2 tạo hai subtask cho mỗi bước. Bài gọi `disableOperatorChaining()`, nên graph có ba vertex riêng, tổng cộng sáu subtask ở p=2. **TaskManager** là worker JVM đăng ký slot với cluster. **Slot** là đơn vị scheduler dùng để phân bổ tài nguyên trên worker. Một slot có thể chứa subtask của nhiều vertex nếu chúng cùng **slot sharing group**.
+
+```mermaid
+flowchart TD
+    C["Compose đặt FLINK_SLOTS"] --> T["TaskManager đăng ký slot"]
+    T --> P["JobManager biết slot khả dụng"]
+    S["CLI submit parallelism và graph"] --> R["Scheduler tính yêu cầu slot"]
+    R --> D{"Có đủ slot phù hợp?"}
+    P --> D
+    D -->|Có| E["Deploy subtasks lên worker"]
+    D -->|Chưa| W["Chờ slot"]
+    W -->|Hết timeout trong lab| F["Job FAILED"]
+```
+
+### Ánh xạ cùng một graph vào slot
+
+| Cấu hình của `SlotsJob` | Source | Map | Print | Slot cần trong lab |
+| --- | --- | --- | --- | ---: |
+| p=1, group mặc định | 1 subtask | 1 subtask | 1 subtask | 1 |
+| p=2, group mặc định | 2 subtasks | 2 subtasks | 2 subtasks | 2 |
+| p=2, `--isolate true` | 2 trong `default` | 2 trong `workers` | 2 trong `workers` | 4 |
+
+Ví dụ ở hàng giữa, một slot có thể chứa source, map và print subtask, còn slot kia chứa các instance còn lại. Ở hàng cuối, source phải có hai slot riêng cho group `default` và hai slot nữa cho group `workers`. Bảng dùng profile tài nguyên đồng nhất của lab. Cluster khác còn phải xét slot đang bị job khác chiếm và khả năng đáp ứng resource profile.
+
+## Cấu hình cần đối chiếu
 
 | Thành phần | Giá trị và nơi đặt |
 | --- | --- |
@@ -68,6 +96,16 @@ bash ../_shared/flink-job.sh run SlotsJob 2 --isolate true
 Job lần này chạy và **FINISHED**. Vẫn có hai map subtasks. Bốn slot đáp ứng yêu cầu của hai nhóm. So graph của B và C để thấy số vertex giống nhau dù nhu cầu slot khác nhau.
 
 **Tự kiểm tra.** Một TaskManager có bốn slot có đủ cho C không? Với profile mặc định của lab, đủ slot để schedule. Hai TaskManager tạo hai JVM riêng, nên cách phân bố memory, CPU và chi phí trao đổi dữ liệu có thể thay đổi.
+
+## Cách đọc thí nghiệm
+
+1. Lúc thiếu slot, **JobID chỉ xác nhận job đã được nhận**. Mở **Exceptions** sau timeout để tìm nguyên nhân cấp tài nguyên. Nếu UI báo đủ tổng slot mà vẫn lỗi, kiểm tra slot đang khả dụng và các job chiếm chỗ.
+2. Lúc đo thời gian, chờ từng job xong trước khi đổi cấu hình. Trong log p=2, kiểm tra có cả hai `worker` và vẫn đủ 160 records. Hai worker trong log là hai **map subtask**, có thể nằm trên cùng một TaskManager JVM.
+3. Lúc isolate, vẫn cùng p=2 và cùng số record. Hai slot thêm dùng để đáp ứng nhóm tài nguyên riêng. Số map subtask và khối lượng xử lý của nó giữ nguyên.
+
+**Tự kiểm tra.** Cùng hai slots, so một TaskManager có hai slot với hai TaskManagers mỗi worker một slot. Cả hai có thể schedule cùng graph mặc định p=2. CPU, heap JVM, managed memory và việc dữ liệu đi qua mạng có thể khác, nên duration cần được đo lại. [Bài 08 · Chaining và shuffle](../08-chaining-shuffle/README.md)
+
+## Kết thúc lab
 
 ```bash
 docker compose down
