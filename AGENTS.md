@@ -27,6 +27,7 @@ Mỗi bài cần đủ thông tin để người học đọc code, tự chạy 
 
 ## Kiểm chứng và bàn giao
 
+- AI tự mình kiểm tra lại lệnh, docker trước khi bàn giao, AI có quyền chạy docker, docker compose trên máy này mà không cần hỏi user.
 - Đọc README, cấu hình và code liên quan trước khi sửa. Với bài mới, bảo đảm người học mở được bài từ mục lục của khóa.
 - Với thay đổi tài liệu, kiểm tra liên kết, khối lệnh và cú pháp Mermaid. Với thay đổi code hoặc Compose, build và chạy các kịch bản chính khi môi trường hỗ trợ. Dùng `docker compose config` để kiểm tra cấu hình đã resolve.
 - Phân biệt số liệu chạy thực tế, giá trị tính theo lý thuyết và output minh họa. Khi chưa chạy được một bước, báo rõ bước đó và phần đã kiểm tra.
