@@ -32,3 +32,4 @@ Mỗi bài cần đủ thông tin để người học đọc code, tự chạy 
 - Với thay đổi tài liệu, kiểm tra liên kết, khối lệnh và cú pháp Mermaid. Với thay đổi code hoặc Compose, build và chạy các kịch bản chính khi môi trường hỗ trợ. Dùng `docker compose config` để kiểm tra cấu hình đã resolve.
 - Phân biệt số liệu chạy thực tế, giá trị tính theo lý thuyết và output minh họa. Khi chưa chạy được một bước, báo rõ bước đó và phần đã kiểm tra.
 - Giữ thay đổi trong phạm vi yêu cầu. Khi cập nhật trên GitHub, liên kết đến file hoặc thư mục đã cập nhật và tóm tắt các kiểm tra có liên quan.
+- AI có quyền commit và push lên nhánh master, làm xong 1 khóa cần push lên luôn để người dùng có thể truy cập được ở bất cứ đâu.
