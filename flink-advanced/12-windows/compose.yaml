@@ -1,0 +1,14 @@
+name: flink-advanced-12-windows
+
+services:
+  jobmanager:
+    extends:
+      file: ../_shared/services.yaml
+      service: jobmanager
+  taskmanager:
+    extends:
+      file: ../_shared/services.yaml
+      service: taskmanager
+
+volumes:
+  flink-state:

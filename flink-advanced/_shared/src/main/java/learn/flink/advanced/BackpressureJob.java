@@ -22,7 +22,7 @@ public class BackpressureJob {
         env.fromSource(source, WatermarkStrategy.noWatermarks(), "Rate-limited generator")
                 .map(new SlowWork(delay)).startNewChain().name("Simulated I/O")
                 .sinkTo(new DiscardingSink<>()).name("Discard result");
-        env.execute("10 metrics and backpressure");
+        env.execute("Metrics and backpressure");
     }
 
     public static class SlowWork extends RichMapFunction<String, String> {

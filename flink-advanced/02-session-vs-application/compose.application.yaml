@@ -1,0 +1,26 @@
+# Application mode: JobManager khởi động bằng standalone-job và tự chạy main() của một ứng dụng.
+# Chạy từ thư mục bài: docker compose -f compose.application.yaml up -d --no-build
+name: flink-advanced-02-application
+
+services:
+  jobmanager:
+    extends:
+      file: ../_shared/services.yaml
+      service: jobmanager
+    command:
+      - standalone-job
+      - --job-classname
+      - learn.flink.advanced.DeploymentModeJob
+      - --name
+      - ${APP_NAME:-orders}
+      - --records
+      - ${APP_RECORDS:-30}
+      - --rate
+      - ${APP_RATE:-2}
+  taskmanager:
+    extends:
+      file: ../_shared/services.yaml
+      service: taskmanager
+
+volumes:
+  flink-state:

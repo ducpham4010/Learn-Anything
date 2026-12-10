@@ -13,7 +13,7 @@ public class FlatMapJob {
                 .name("Emit zero or more devices")
                 .print("device");
 
-        env.execute("02 flatMap");
+        env.execute("flatMap");
     }
 
     public static class SplitDevices implements FlatMapFunction<String, String> {

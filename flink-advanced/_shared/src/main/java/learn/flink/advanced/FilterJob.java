@@ -17,6 +17,6 @@ public class FilterJob {
         input.filter(speed -> speed >= min && speed <= max).name("Accept range").print("accepted");
         input.filter(speed -> speed < min || speed > max).name("Reject range").print("rejected");
 
-        env.execute("03 filter and data quality");
+        env.execute("Filter and data quality");
     }
 }

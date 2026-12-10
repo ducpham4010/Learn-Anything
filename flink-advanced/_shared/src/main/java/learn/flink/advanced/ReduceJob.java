@@ -13,11 +13,12 @@ public class ReduceJob {
         var env = StreamExecutionEnvironment.getExecutionEnvironment();
         env.fromData(Tuple2.of("bike-01", 10), Tuple2.of("bike-02", 7),
                         Tuple2.of("bike-01", 2), Tuple2.of("bike-01", 18), Tuple2.of("bike-02", 6))
+                .name("Five readings")
                 .keyBy(reading -> reading.f0)
                 .reduce((previous, next) -> Tuple2.of(previous.f0,
                         mode.equals("sum") ? previous.f1 + next.f1 : Math.max(previous.f1, next.f1)))
                 .name("Rolling " + mode + " per device")
                 .print(mode);
-        env.execute("14 rolling reduce");
+        env.execute("Rolling reduce");
     }
 }

@@ -27,7 +27,7 @@ public class KeyedStateJob {
                 .name("Per-key count and first-reading timer")
                 .print("state");
 
-        env.execute("04 keyBy, keyed state and timers");
+        env.execute("keyBy, keyed state and timers");
     }
 
     public static class CountAndNotify extends KeyedProcessFunction<String, Long, String> {

@@ -47,19 +47,19 @@ public class EventTimeJob {
                 .keyBy(reading -> reading.f0);
 
         switch (demo) {
-            case "watermarks" -> keyed.process(new WatermarkProbe()).print("watermark");
+            case "watermarks" -> keyed.process(new WatermarkProbe()).name("Watermark probe").print("watermark");
             case "windows" -> {
                 var tooLate = new OutputTag<Tuple3<String, Long, Integer>>("too-late") {};
                 var windows = keyed.window(TumblingEventTimeWindows.of(Duration.ofSeconds(10)))
                         .allowedLateness(Time.milliseconds(latenessMs))
                         .sideOutputLateData(tooLate)
-                        .aggregate(new SpeedTotals(), new FormatWindow());
-                windows.print("window");
-                windows.getSideOutput(tooLate).print("too-late");
+                        .aggregate(new SpeedTotals(), new FormatWindow()).name("Average speed per 10 s window");
+                windows.print("window").name("Print windows");
+                windows.getSideOutput(tooLate).print("too-late").name("Print too-late");
             }
             default -> throw new IllegalArgumentException("Use --demo watermarks or windows");
         }
-        env.execute("0" + (demo.equals("watermarks") ? "5" : "6") + " " + demo);
+        env.execute(demo.equals("watermarks") ? "Event time and watermarks" : "Event-time windows and late data");
     }
 
     public static class OnRecordWatermarks implements WatermarkGenerator<Tuple3<String, Long, Integer>> {

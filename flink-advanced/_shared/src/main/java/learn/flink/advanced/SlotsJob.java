@@ -19,12 +19,15 @@ public class SlotsJob {
         var source = new DataGeneratorSource<>(number -> number, records, Types.LONG);
         env.fromSource(source, WatermarkStrategy.noWatermarks(), "Numbers")
                 .slotSharingGroup("default")
+                // Source subtask khởi động trước có thể nhận cả hai split. rebalance() chia vòng tròn
+                // để mỗi map subtask luôn nhận số record như nhau.
+                .rebalance()
                 .map(new SimulatedIo(delayMs)).name("Simulated I/O")
                 .slotSharingGroup(workerGroup)
                 .print("work").name("Print results")
                 .slotSharingGroup(workerGroup);
 
-        env.execute("07 slots and parallelism");
+        env.execute("Slots and parallelism");
     }
 
     public static class SimulatedIo extends RichMapFunction<Long, String> {

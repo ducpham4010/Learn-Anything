@@ -13,7 +13,7 @@ public class UnionJob {
                 .map(new LabelReading("south")).name("Normalize south");
 
         north.union(south).print("merged");
-        env.execute("15 union streams");
+        env.execute("Union streams");
     }
 
     public static class LabelReading implements MapFunction<String, Tuple3<String, String, Integer>> {

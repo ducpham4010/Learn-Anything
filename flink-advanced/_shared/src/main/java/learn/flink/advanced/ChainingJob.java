@@ -27,7 +27,7 @@ public class ChainingJob {
         };
 
         beforeDestination.map(new LabelDestination()).name("Destination label").print("route");
-        env.execute("08 operator chaining and shuffle / " + mode);
+        env.execute("Operator chaining and shuffle / " + mode);
     }
 
     public static class LabelOrigin extends RichMapFunction<Long, String> {

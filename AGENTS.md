@@ -22,7 +22,7 @@ Mỗi bài cần đủ thông tin để người học đọc code, tự chạy 
 
 - Mỗi bài tập trung vào một câu hỏi kỹ thuật hoặc nhóm khái niệm gắn liền. Cung cấp `README.md` và `compose.yaml` riêng để khởi động bài từ thư mục của nó. Tái sử dụng image, build configuration hoặc dịch vụ dùng chung khi phù hợp.
 - Dùng input nhỏ, dễ lần theo. Với phép so sánh, giữ input và workload cố định, đổi từng tham số rồi quan sát tác động. Ghi rõ điều kiện tái hiện lỗi và cách quay về một lần chạy thành công.
-- Ví dụ bài slot và parallelism cần chỉ rõ cách cấu hình slot trên mỗi TaskManager, làm job thiếu slot để đọc lỗi scheduler, rồi cấp đủ slot để đo ảnh hưởng của parallelism với cùng workload. [Lab slot và parallelism](flink-advanced/07-slots-parallelism/README.md)
+- Ví dụ bài slot và parallelism cần chỉ rõ cách cấu hình slot trên mỗi TaskManager, làm job thiếu slot để đọc lỗi scheduler, rồi cấp đủ slot để đo ảnh hưởng của parallelism với cùng workload. [Lab slot và parallelism](flink-advanced/03-slots-parallelism/README.md)
 - Dùng các phiên bản đã ghim trong code và Compose của khóa. Giữ tham số chạy, tên service, cổng, dữ liệu mẫu và output dự kiến nhất quán giữa README và code. Dùng dữ liệu giả và cấu hình mẫu cho các lab.
 
 ## Kiểm chứng và bàn giao

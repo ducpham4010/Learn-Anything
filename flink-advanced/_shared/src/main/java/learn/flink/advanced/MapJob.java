@@ -19,6 +19,6 @@ public class MapJob {
                 .name("Map CSV to typed tuple")
                 .print("mapped");
 
-        env.execute("01 DataStream and map");
+        env.execute("DataStream and map");
     }
 }

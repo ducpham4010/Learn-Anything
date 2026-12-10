@@ -1,40 +1,74 @@
 # Apache Flink Java nâng cao
 
-**15 bài lab, khoảng 8–10 giờ.** Mỗi bài có `compose.yaml` và tên Compose project riêng. Các bài dùng chung image chứa code Java để chỉ cần build một lần. Các bài Kafka tự dựng broker KRaft và tạo topic riêng trong Compose project của bài đó.
+**17 bài lab, khoảng 10–12 giờ.** Khóa học đi từ kiến trúc runtime của Flink tới DataStream API, Kafka, giám sát và chịu lỗi. Mỗi bài là một thí nghiệm nhỏ có `compose.yaml` riêng: bạn dự đoán kết quả, chạy job, rồi kiểm chứng bằng Flink UI, REST API, log hoặc Kafka.
 
-**Đọc trước khi chạy lab.** [Kiến trúc Flink trong khóa học](ARCHITECTURE.md) giải thích CLI submit job ra sao, JobManager lập lịch lên TaskManager thế nào, và state nằm ở đâu khi checkpoint hoặc restore. Trong từng bài, đọc sơ đồ Mermaid, lần theo dữ liệu mẫu trong Java rồi đối chiếu với log, UI hoặc Kafka.
+Khóa học dành cho người đã biết Java và Docker cơ bản nhưng mới làm quen với Flink. Bạn không cần biết trước Flink: các khái niệm được định nghĩa trong [ARCHITECTURE.md](ARCHITECTURE.md) và giải thích lại tại bài dùng tới chúng. Nếu chỉ cần nhập môn nhanh với một pipeline Kafka hoàn chỉnh, xem [khóa Flink Java nhanh](../flink/README.md).
 
-| Bài | Thí nghiệm |
-| --- | --- |
-| [01. DataStream và map](01-datastream-map/README.md) | Quan sát số record, đổi schema và thử Java type inference |
-| [02. flatMap](02-flatmap/README.md) | Tách một batch thành nhiều record, bỏ batch rỗng và đo cardinality |
-| [03. filter](03-filter/README.md) | Đổi điều kiện lọc, kiểm tra biên và đối chiếu hai nhánh |
-| [04. keyBy, state và timer](04-keyed-state/README.md) | Theo dõi key đi vào subtask nào và chủ động gây skew |
-| [05. Watermark](05-watermarks/README.md) | Replay cùng thứ tự event với hai mức out-of-orderness |
-| [06. Window và late data](06-windows/README.md) | Quan sát window phát lại kết quả khi tăng allowed lateness |
-| [07. Slot và parallelism](07-slots-parallelism/README.md) | Gây lỗi thiếu slot, đo thời gian chạy và tách slot sharing group |
-| [08. Chaining và shuffle](08-chaining-shuffle/README.md) | So job graph và routing giữa chained, unchained và rebalance |
-| [09. Kafka partitions và offsets](09-kafka-offsets/README.md) | Theo dõi partition, offset và đọc tiếp bằng committed offset |
-| [10. Metrics và backpressure](10-metrics-backpressure/README.md) | Gây nghẽn downstream rồi đo trước và sau khi bỏ độ trễ |
-| [11. Checkpoint](11-checkpoints/README.md) | Tạo checkpoint, restart worker và xác minh job restore |
-| [12. Savepoint](12-savepoints/README.md) | Restore từ parallelism 1 lên 2 và thử UID không tương thích |
-| [13. Kafka exactly-once](13-kafka-exactly-once/README.md) | So hai isolation levels trước và sau khi checkpoint commit |
-| [14. reduce](14-reduce/README.md) | So rolling sum và rolling max trên từng key |
-| [15. union](15-union/README.md) | Gộp nhiều nguồn cùng schema và đối chiếu số record |
+## Bắt đầu từ đâu
+
+1. Đọc [ARCHITECTURE.md](ARCHITECTURE.md), mục 1 đến 7: các tiến trình, bảng thuật ngữ, cách code Java trở thành task, subtask, slot và thread, và hai chế độ triển khai.
+2. Làm Phần I theo thứ tự. Bài 01 và 02 là nền tảng cho mọi bài sau.
+3. Làm Phần II và III theo thứ tự, hoặc chọn theo nhu cầu. Mỗi bài tự khởi động cluster riêng.
+
+## Lộ trình
+
+### Phần I · Kiến trúc và runtime
+
+| Bài | Câu hỏi bài trả lời | Khái niệm chính |
+| --- | --- | --- |
+| [01. Giải phẫu cluster](01-cluster-anatomy/README.md) | Một dòng Java trở thành operator, task, subtask, slot và thread nào? Record đi qua những JVM nào? | Client, JobManager, TaskManager, JobGraph, vertex, subtask, slot, thread |
+| [02. Session và Application mode](02-session-vs-application/README.md) | `main()` chạy ở đâu? Cluster sống bao lâu? Lỗi của một job lan tới đâu? | Session cluster, application cluster, `standalone-job`, cô lập tài nguyên |
+| [03. Slot và parallelism](03-slots-parallelism/README.md) | Vì sao job có JobID mà không chạy? Tăng parallelism có nhanh hơn không? | Slot, slot sharing group, scheduler, `NoResourceAvailableException` |
+| [04. Chaining và shuffle](04-chaining-shuffle/README.md) | Vì sao hai `map` hiện chung một ô? Record có đổi subtask không? | Operator chain, forward, rebalance, edge |
+
+### Phần II · DataStream API
+
+| Bài | Câu hỏi bài trả lời | Khái niệm chính |
+| --- | --- | --- |
+| [05. DataStream và map](05-datastream-map/README.md) | Kiểu dữ liệu ở mỗi bước là gì và vì sao Flink cần biết? | `DataStream<T>`, `map`, type information |
+| [06. flatMap](06-flatmap/README.md) | Một input sinh ra 0, 1 hay nhiều output? | `Collector`, cardinality |
+| [07. filter](07-filter/README.md) | Record nào đi tiếp, record nào bị loại ở biên? | Predicate, hai nhánh từ một source |
+| [08. union](08-union/README.md) | Gộp nhiều nguồn cùng schema thì thứ tự và số record ra sao? | `union`, vertex nhiều input |
+| [09. keyBy, state và timer](09-keyed-state/README.md) | Key đi vào subtask nào? Vì sao một subtask nóng hơn? | `keyBy`, key group, `ValueState`, timer, key skew |
+| [10. reduce](10-reduce/README.md) | Rolling sum và rolling max phát gì sau mỗi record? | `reduce`, rolling aggregation |
+| [11. Watermark](11-watermarks/README.md) | Event time đã tiến tới đâu khi event đến sai thứ tự? | Event time, watermark, out-of-orderness |
+| [12. Window và late data](12-windows/README.md) | Khi nào window phát kết quả, phát lại, hay đẩy event ra side output? | Tumbling window, allowed lateness, side output |
+
+### Phần III · Kafka, giám sát và chịu lỗi
+
+| Bài | Câu hỏi bài trả lời | Khái niệm chính |
+| --- | --- | --- |
+| [13. Kafka partitions và offsets](13-kafka-offsets/README.md) | Job mới đọc tiếp từ đâu? Bốn reader đọc ba partition thế nào? | Partition, split, committed offset |
+| [14. Metrics và backpressure](14-metrics-backpressure/README.md) | Bước nào thật sự gây nghẽn? | Busy, backpressured, idle time, custom metric |
+| [15. Checkpoint](15-checkpoints/README.md) | Sau khi worker chết, source và state phục hồi về mốc nào? | Checkpoint, barrier, restart strategy |
+| [16. Savepoint](16-savepoints/README.md) | Đổi parallelism và nâng cấp code mà giữ được state thế nào? | Savepoint, operator UID, rescale |
+| [17. Kafka exactly-once](17-kafka-exactly-once/README.md) | Vì sao một consumer thấy record trước checkpoint còn consumer kia phải chờ? | Kafka transaction, `read_committed` |
 
 ## Chuẩn bị
 
-Dùng Docker Compose v2 với khoảng 6 GB RAM cho lab một worker hoặc 8 GB khi scale hai worker. Image cố định Flink **1.20.6**, Java **17**, Kafka **4.1.2** và Kafka connector **3.4.0-1.20**. Docker build JAR bằng Maven. [Flink Downloads](https://flink.apache.org/downloads/) · [Kafka Docker](https://kafka.apache.org/41/getting-started/docker/)
+- Docker với Compose v2, cấp khoảng 6 GB RAM cho lab một TaskManager, 8 GB khi scale hai TaskManager.
+- `curl` và `jq` trên máy host để chạy [`flink-inspect.sh`](_shared/flink-inspect.sh). macOS có sẵn cả hai từ macOS 15. Trên Linux, cài `jq` bằng trình quản lý gói.
+- Bash hoặc Zsh. Mọi lệnh trong khóa học chạy được trên cả hai.
 
-Nếu muốn học slot và parallelism trước, chạy các lệnh sau từ thư mục repo. Các bài khác có command tương ứng trong README của bài.
+Image cố định **Flink 1.20.6**, **Java 17**, **Kafka 4.1.2** và **Kafka connector 3.4.0-1.20**. Docker build JAR bằng Maven trong lúc build image, nên máy host không cần cài Maven hay JDK. [Flink Downloads](https://flink.apache.org/downloads/) · [Kafka Docker](https://kafka.apache.org/41/getting-started/docker/)
+
+## Quy trình chung của mọi bài
+
+Chạy lệnh từ thư mục của bài. Ví dụ với bài 01:
 
 ```bash
-cd flink-advanced/07-slots-parallelism
+cd flink-advanced/01-cluster-anatomy
 docker compose build jobmanager
-FLINK_SLOTS=1 docker compose up -d --no-build
+docker compose up -d --no-build
 ```
 
-Mở [Flink UI](http://localhost:8081), chờ TaskManager đăng ký, rồi chạy lệnh submit trong bài. Chạy Compose từ thư mục của bài. Nếu muốn dùng UI port khác, đặt `FLINK_UI_PORT` khi gọi `docker compose up`. Khi thực hành đồng thời, dùng port khác cho từng bài.
+Lần build đầu tạo image `learn-anything/flink-advanced:1.20.6` chứa JAR của mọi bài. Các bài sau dùng lại image này. Chỉ cần build lại khi bạn sửa code Java. Sau khi cluster lên:
+
+1. Mở [Flink UI](http://localhost:8081) và đợi **Overview** báo đủ TaskManager và slot. Có thể kiểm tra bằng `bash ../_shared/flink-inspect.sh cluster`.
+2. Với bài có Kafka (13 và 17), đợi `docker compose ps -a` báo service `topics` ở trạng thái `Exited (0)`.
+3. Submit job theo README của bài.
+4. Quan sát và đối chiếu với bảng kết quả dự kiến của bài.
+5. Dừng lab bằng `docker compose down`.
 
 ```bash
 docker compose logs --tail 100 taskmanager
@@ -42,6 +76,22 @@ bash ../_shared/flink-job.sh list
 docker compose down
 ```
 
-`flink-job.sh run <Class> <parallelism> [tham số job]` gọi Flink CLI với JAR của khóa học. `flink-job.sh checkpoint|list|cancel|stop ...` truyền lệnh trực tiếp cho CLI. Các lệnh là Bash, dùng được trong Bash hoặc Zsh. Lab nào có Kafka thì đợi `docker compose ps -a` báo `topics` đã `Exited (0)` trước khi submit.
+## Công cụ dùng chung
 
-Named volumes giữ dữ liệu giữa các lần chạy của cùng một bài. Với bài cần output sạch để đối chiếu, dùng topic, group hoặc transaction prefix mới theo README. `docker compose down -v` là cách reset dữ liệu, thao tác này xóa Kafka data và snapshot của Compose project đang chọn.
+| Công cụ | Dùng để | Ví dụ |
+| --- | --- | --- |
+| [`_shared/flink-job.sh`](_shared/flink-job.sh) | Gọi Flink CLI trong container `jobmanager` của bài hiện tại. `run <Class> <parallelism> [tham số]` submit một class trong JAR khóa học ở chế độ detached. Các lệnh khác như `list`, `cancel`, `stop`, `checkpoint` được chuyển thẳng cho CLI | `bash ../_shared/flink-job.sh run AnatomyJob 2` |
+| [`_shared/flink-inspect.sh`](_shared/flink-inspect.sh) | Đọc REST API và in TaskManager, slot, vertex, edge, subtask và thread | `bash ../_shared/flink-inspect.sh job` |
+| [`_shared/services.yaml`](_shared/services.yaml) | Định nghĩa dùng chung cho JobManager, TaskManager, Kafka. Các `compose.yaml` của bài kế thừa bằng `extends` | `FLINK_SLOTS=1 docker compose up -d --no-build` |
+
+Biến môi trường mà Compose đọc:
+
+| Biến | Mặc định | Ý nghĩa |
+| --- | --- | --- |
+| `FLINK_SLOTS` | `2` | Số slot mỗi TaskManager (`taskmanager.numberOfTaskSlots`) |
+| `FLINK_SLOT_TIMEOUT` | `12 s` | `slot.request.timeout`: thời gian chờ slot, đồng thời là khoảng startup mà ResourceManager chờ TaskManager đăng ký trước khi báo thiếu slot |
+| `FLINK_UI_PORT` | `8081` | Cổng UI trên host. Đặt cổng khác khi chạy hai bài cùng lúc. `flink-inspect.sh` đọc cùng biến này |
+
+## Dữ liệu và reset
+
+Mỗi bài có Compose project riêng (`flink-advanced-<số bài>-<tên>`), nên network và volume của các bài tách biệt. Named volume `flink-state` giữ checkpoint và savepoint, còn `kafka-data` giữ dữ liệu Kafka của bài 13 và 17. Cả hai được giữ qua `docker compose down`. Lệnh `docker compose down -v` xóa thêm các volume đó, tức xóa checkpoint, savepoint, topic và offset của bài đang đứng. Với bài cần output sạch để đối chiếu, dùng topic, consumer group hoặc transaction prefix mới theo README của bài thay vì reset.
