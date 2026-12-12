@@ -12,6 +12,8 @@ Khoảng **3 giờ thực hành**. Một job đọc telemetry từ Kafka, chuẩ
 
 [Giải thích các khái niệm và bài tập](concepts.md) · [Mã nguồn Java](src/main/java/learn/flink/TelemetryJob.java) · [Docker Compose](compose.yaml)
 
+**Học từng hàm riêng lẻ:** [operators/](operators/README.md) có 23 demo Java nhỏ, mỗi demo một hàm hoặc một nhóm hàm DataStream (`map`, `flatMap`, `filter`, `keyBy`, `reduce`, state, timer, watermark, window, `union`, `connect`, broadcast state, join, partitioning, async I/O). Demo chạy local bằng `./run.sh <Demo>` trong vài giây, không cần Docker hay Kafka. Nên xem trước khi đọc [TelemetryJob.java](src/main/java/learn/flink/TelemetryJob.java) hoặc một job lớn.
+
 ## 1. Chạy pipeline
 
 Cần Docker với Compose v2 và khoảng 6 GB RAM cấp cho Docker. Lab dùng **Flink 1.20.6, Java 17, Kafka connector 3.4.0-1.20 và Kafka 4.1.2 KRaft**. Docker tự build JAR bằng Maven. Các lệnh dưới đây chạy từ thư mục `flink/` trong Bash hoặc Zsh. [Phiên bản Flink và connector](https://flink.apache.org/downloads/) · [Kafka Docker](https://kafka.apache.org/41/getting-started/docker/)

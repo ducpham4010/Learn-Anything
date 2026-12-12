@@ -1,0 +1,13 @@
+# Chạy demo trong container Maven + JDK 17 khi máy chưa cài JDK hoặc Maven:
+#   docker compose run --rm operators MapDemo
+services:
+  operators:
+    image: maven:3.9.11-eclipse-temurin-17
+    working_dir: /work
+    volumes:
+      - .:/work
+      - maven-cache:/root/.m2
+    entrypoint: ["./run.sh"]
+
+volumes:
+  maven-cache:
