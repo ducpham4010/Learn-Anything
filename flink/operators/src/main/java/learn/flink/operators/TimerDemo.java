@@ -66,7 +66,7 @@ public class TimerDemo {
         @Override
         public void onTimer(long timestamp, OnTimerContext ctx, Collector<String> out) {
             out.collect(ctx.getCurrentKey() + " onTimer(" + timestamp + ") vì watermark="
-                    + ctx.timerService().currentWatermark() + " → im lặng 5 s");
+                    + ctx.timerService().currentWatermark() + " → im lặng " + TIMEOUT_MS / 1000 + " s");
             pendingTimer.clear();
         }
     }
