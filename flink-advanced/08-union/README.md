@@ -27,7 +27,7 @@ flowchart TD
 | South | `bike-01,10` | `(south,bike-01,10)` |
 | South | `bike-03,30` | `(south,bike-03,30)` |
 
-Hai dòng `bike-01,10` mô tả hai input qua hai vùng. Nếu nghiệp vụ xem đó là cùng một sự kiện, cần thêm khóa dedup đủ chi tiết và quy tắc giữ state. Trong stream có gán event time, downstream còn phải theo dõi watermark từ các kênh hoạt động của hai nguồn trước khi đóng cửa sổ. [DataStream Operators](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/) · [Bài 11 · Watermark](../11-watermarks/README.md)
+Hai dòng `bike-01,10` mô tả hai input qua hai vùng. Nếu nghiệp vụ xem đó là cùng một sự kiện, cần thêm khóa dedup đủ chi tiết và quy tắc giữ state. Trong stream có gán event time, downstream còn phải theo dõi watermark từ các kênh hoạt động của hai nguồn trước khi đóng cửa sổ. [DataStream Operators](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/overview/) · [Bài 11 · Watermark](../11-watermarks/README.md)
 
 ## Job này trên runtime
 

@@ -8,7 +8,7 @@ Học xong, bạn sẽ:
 - Tự viết job nhỏ dùng `map`, `flatMap`, `filter`, `keyBy`, state, timer, window và join.
 - Nhận ra các lỗi hay gặp, như `InvalidTypesException`, window không ra kết quả, hay record trễ bị bỏ mà không báo gì, và biết cách sửa.
 
-Có **21 bài**, mỗi bài 15–30 phút. Các bài dùng **Flink 1.20.6 và Java 17**, giống [khóa Flink Java nhanh](../README.md).
+Có **21 bài**, mỗi bài 15–30 phút. Các bài dùng **Flink 2.3.1 và Java 17**, giống [khóa Flink Java nhanh](../README.md).
 
 ## Mục lục
 
@@ -299,7 +299,7 @@ Quy trình chung để đọc một job lớn bất kỳ:
 
 ## Tài liệu chính thức
 
-- [DataStream API overview](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/overview/)
-- [Operators](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/)
-- [Flink Architecture](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/concepts/flink-architecture/)
-- [Timely Stream Processing](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/concepts/time/)
+- [DataStream API overview](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/overview/)
+- [Operators](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/overview/)
+- [Flink Architecture](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/concepts/flink-architecture/)
+- [Timely Stream Processing](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/concepts/time/)

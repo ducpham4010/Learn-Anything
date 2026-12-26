@@ -34,7 +34,7 @@ flowchart TD
         S1["Slot 1"] ~~~ S2["Slot 2"]
     end
     T -->|"1 · docker compose exec"| CLI
-    CLI -->|"2 · Nộp JobGraph"| D
+    CLI -->|"2 · Nộp StreamGraph"| D
     D -->|"3 · Tạo JobMaster"| JMA
     TMC -.->|"0 · Đăng ký 2 slot"| RM
     JMA -->|"4 · Xin slot"| RM
@@ -47,7 +47,7 @@ flowchart TD
 | --- | --- | --- |
 | Client | JVM `flink run`, chạy tạm trong container `jobmanager` rồi thoát | Output của lệnh submit |
 | JobManager | Service `jobmanager` | UI, `docker compose logs jobmanager` |
-| TaskManager | Service `taskmanager`. ID dạng `172.20.0.3:34661-274c19`, phần đầu là IP container | Tab **Task Managers**, `flink-inspect.sh cluster` |
+| TaskManager | Service `taskmanager`. ID dạng `172.20.0.3:35515-077ac2`, phần đầu là IP container | Tab **Task Managers**, `flink-inspect.sh cluster` |
 | Slot | `taskmanager.numberOfTaskSlots`, lấy từ biến `FLINK_SLOTS`, mặc định 2 | **Overview**, `flink-inspect.sh cluster` |
 | Thread của subtask | Thread Java trong JVM TaskManager | `flink-inspect.sh threads` hoặc tab **Thread Dump** của TaskManager |
 
@@ -73,7 +73,7 @@ env.execute("Cluster anatomy");                                               //
 | `[4]` | `keyBy(device)` | Không phải operator. Tạo edge `HASH` để mọi reading cùng xe tới cùng subtask | Không chạy riêng |
 | `[5]` | `CountPerDevice.processElement` | Tăng `ValueState<Long>` của xe hiện tại, in cả vị trí trước và sau `keyBy` | TaskManager |
 | `[6]` | `print("anatomy")` | Ghi ra stdout của TaskManager, tiền tố `anatomy>` hoặc `anatomy:<subtask+1>>` | TaskManager |
-| `[7]` | `env.execute(...)` | Dựng StreamGraph → JobGraph rồi nộp cho JobManager | Client, một lần |
+| `[7]` | `env.execute(...)` | Dựng StreamGraph rồi nộp cho JobManager. JobMaster gộp chain để ra JobGraph | Client, một lần |
 
 `Reading` là class public với constructor rỗng và field public, nên Flink dùng POJO serializer để chuyển nó qua edge `HASH`. Hàm `where()` trả về `[tên thread] @ IP`. Tên thread của Flink có dạng `<tên vertex> (<chỉ số subtask + 1>/<parallelism>)#<attempt>`, nên chỉ cần đọc log là biết record đã qua chain nào, subtask nào và JVM nào.
 
@@ -122,7 +122,7 @@ Kết quả tham chiếu (ID TaskManager mỗi lần chạy một khác):
 
 ```text
 Cluster: 1 TaskManager, 2 slot tổng, 2 slot trống, 0 job RUNNING
-  TaskManager 172.20.0.3:34661-274c19: 2 slot, 2 trống
+  TaskManager 172.20.0.3:35515-077ac2: 2 slot, 2 trống
 ```
 
 Muốn xem bộ nhớ mỗi slot, chạy `curl -s localhost:8081/taskmanagers | jq '.taskmanagers[0].totalResource'`. Kết quả có `managedMemory: 512` cho cả TaskManager, chia đều cho 2 slot.
@@ -146,7 +146,7 @@ Kết quả thật của lần chạy tham chiếu:
 
 ```text
 Cluster: 1 TaskManager, 2 slot tổng, 1 slot trống, 1 job RUNNING
-    slot đã cấp cho job 21079a93648e5edf059b8765a477afe4, managed memory 256 MB
+    slot đã cấp cho job bfffbbda6e741e2ac2de6546b8ba3c3c, managed memory 256 MB
 Số vertex (task): 2. Số subtask: 2
   Edge: Source: Numbers -> To reading -> Drop negative --HASH--> Count per device -> Sink: Print
   thread: Count per device -> Sink: Print (1/1)#0
@@ -178,12 +178,12 @@ Kết quả tham chiếu:
 ```text
 Cluster: 1 TaskManager, 2 slot tổng, 0 slot trống, 1 job RUNNING
 Vertex "Source: Numbers -> To reading -> Drop negative", parallelism 2
-  subtask 0 attempt 0 RUNNING trên TaskManager 172.20.0.3:34661-274c19
-  subtask 1 attempt 0 RUNNING trên TaskManager 172.20.0.3:34661-274c19
+  subtask 0 attempt 0 RUNNING trên TaskManager 172.20.0.3:35515-077ac2
+  subtask 1 attempt 0 RUNNING trên TaskManager 172.20.0.3:35515-077ac2
 Vertex "Count per device -> Sink: Print", parallelism 2
-  subtask 0 attempt 0 RUNNING trên TaskManager 172.20.0.3:34661-274c19
-  subtask 1 attempt 0 RUNNING trên TaskManager 172.20.0.3:34661-274c19
-TaskManager 172.20.0.3:34661-274c19
+  subtask 0 attempt 0 RUNNING trên TaskManager 172.20.0.3:35515-077ac2
+  subtask 1 attempt 0 RUNNING trên TaskManager 172.20.0.3:35515-077ac2
+TaskManager 172.20.0.3:35515-077ac2
   thread: Count per device -> Sink: Print (1/2)#0
   thread: Count per device -> Sink: Print (2/2)#0
   thread: Source: Numbers -> To reading -> Drop negative (1/2)#0
@@ -192,7 +192,7 @@ TaskManager 172.20.0.3:34661-274c19
 
 Bốn subtask, bốn thread, hai slot. Một slot chứa subtask 0 của cả hai vertex, slot kia chứa subtask 1. Đó là **slot sharing**: một slot có thể giữ cả pipeline của job.
 
-Với p=2, source chia dải 0–999 thành hai split. Subtask `(1/2)` của source phát 0–499, subtask `(2/2)` phát 500–999. Xem record đổi subtask khi qua `keyBy`:
+Với p=2, source chia dải 0–999 thành hai split. Source subtask nào xin split trước thì nhận split đầu, nên subtask `(1/2)` có thể phát dải 0–499 hoặc 500–999 tùy lần chạy. Xem record đổi subtask khi qua `keyBy`:
 
 ```bash
 docker compose logs taskmanager | grep 'anatomy:' | head -8
@@ -240,13 +240,13 @@ bash ../_shared/flink-inspect.sh threads
 docker compose logs taskmanager | grep 'anatomy:' | head -8
 ```
 
-Kết quả tham chiếu: subtask 0 của cả hai vertex nằm trên `172.20.0.4`, subtask 1 nằm trên `172.20.0.3`. Mỗi slot nhận cả 512 MB managed memory vì TaskManager chỉ có một slot. Một dòng log cho thấy record đi qua hai JVM:
+Kết quả tham chiếu: subtask 0 của cả hai vertex nằm trên `172.20.0.3`, subtask 1 nằm trên `172.20.0.4`. Lần chạy của bạn có thể đảo lại. Mỗi slot nhận cả 512 MB managed memory vì TaskManager chỉ có một slot. Một dòng log cho thấy record đi qua hai JVM:
 
 ```text
-taskmanager-1  | anatomy:2> key=bike-0 input=0 speed=0 count=1 | before keyBy: [Source: Numbers -> To reading -> Drop negative (1/2)#0] @ 172.20.0.4 | after keyBy: [Count per device -> Sink: Print (2/2)#0] @ 172.20.0.3
+taskmanager-2  | anatomy:2> key=bike-0 input=0 speed=0 count=1 | before keyBy: [Source: Numbers -> To reading -> Drop negative (1/2)#0] @ 172.20.0.3 | after keyBy: [Count per device -> Sink: Print (2/2)#0] @ 172.20.0.4
 ```
 
-Record `0` được tạo ở TaskManager `172.20.0.4`, rồi serialize và gửi qua TCP sang subtask `(2/2)` ở `172.20.0.3`. Tiền tố `taskmanager-1` của Compose cho biết dòng stdout nằm ở container nào: luôn là container chạy **sink subtask**, không phải container chạy source.
+Record `0` được tạo ở TaskManager `172.20.0.3`, rồi serialize và gửi qua TCP sang subtask `(2/2)` ở `172.20.0.4`. Tiền tố `taskmanager-2` của Compose cho biết dòng stdout nằm ở container nào: luôn là container chạy **sink subtask**, không phải container chạy source.
 
 ## 5. Đối chiếu kết quả
 
@@ -255,7 +255,7 @@ Record `0` được tạo ở TaskManager `172.20.0.4`, rồi serialize và gử
 | B. p=1 | 2 | 2 | 2 | 1/2 | `key=bike-1 input=7 speed=20 count=2` |
 | C. p=2 | 2 | 4 | 4 | 2/2 | `bike-0`, `bike-1` → subtask 1. `bike-2` → subtask 0 |
 | D. p=2, không chain | 5 | 10 | 10 | 2/2 | 3 edge `FORWARD`, 1 edge `HASH` |
-| E. p=2, 2 TM × 1 slot | 2 | 4 | 4 | 2/2 | Record đi từ `172.20.0.4` sang `172.20.0.3` |
+| E. p=2, 2 TM × 1 slot | 2 | 4 | 4 | 2/2 | Record đi từ `172.20.0.3` sang `172.20.0.4` |
 
 **Khi kết quả khác dự đoán:**
 

@@ -16,7 +16,7 @@ Khoảng **3 giờ thực hành**. Một job đọc telemetry từ Kafka, chuẩ
 
 ## 1. Chạy pipeline
 
-Cần Docker với Compose v2 và khoảng 6 GB RAM cấp cho Docker. Lab dùng **Flink 1.20.6, Java 17, Kafka connector 3.4.0-1.20 và Kafka 4.1.2 KRaft**. Docker tự build JAR bằng Maven. Các lệnh dưới đây chạy từ thư mục `flink/` trong Bash hoặc Zsh. [Phiên bản Flink và connector](https://flink.apache.org/downloads/) · [Kafka Docker](https://kafka.apache.org/41/getting-started/docker/)
+Cần Docker với Compose v2 và khoảng 6 GB RAM cấp cho Docker. Lab dùng **Flink 2.3.1, Java 17, Kafka connector 5.1.0-2.3 và Kafka 4.1.2 KRaft**. Docker tự build JAR bằng Maven. Các lệnh dưới đây chạy từ thư mục `flink/` trong Bash hoặc Zsh. Nếu từng chạy lab này với Flink 1.20, chạy `docker compose down -v` trước để xóa dữ liệu Kafka và savepoint cũ, vì Flink không đảm bảo state 1.x đọc được trên 2.x. [Phiên bản Flink và connector](https://flink.apache.org/downloads/) · [Khác biệt giữa Flink 1.x và 2.3](../flink-advanced/README.md#khi-đọc-tài-liệu-hoặc-code-flink-1x) · [Kafka Docker](https://kafka.apache.org/41/getting-started/docker/)
 
 ```bash
 docker compose build jobmanager
@@ -71,7 +71,7 @@ METRICS_ADDR=$(docker compose port taskmanager 9249)
 curl -fsS "http://${METRICS_ADDR}/metrics" | grep -E 'malformed_readings|processed_readings'
 ```
 
-Prometheus reporter là một phần của image lab. Port phía host được cấp động để chạy nhiều TaskManager trên cùng máy. [Flink Metrics](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/metrics/) · [Metric Reporters](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/deployment/metric_reporters/)
+Prometheus reporter là một phần của image lab. Port phía host được cấp động để chạy nhiều TaskManager trên cùng máy. [Flink Metrics](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/ops/metrics/) · [Metric Reporters](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/deployment/metric_reporters/)
 
 ## 3. Phục hồi tự động từ checkpoint
 
@@ -92,7 +92,7 @@ printf '%s\n' 'lab:bike-01,1760000016000,50' | \
     --property parse.key=true --property key.separator=:
 ```
 
-Nếu consumer trước đó đã dừng, mở lại với `--from-beginning` và tìm đúng timestamp để phân biệt bản ghi mới. Checkpoint phục hồi cả source offsets và state của operator. Kafka sink trong lab dùng `AT_LEAST_ONCE`, nên record đầu ra có thể lặp nếu failure xảy ra sau khi Kafka đã nhận dữ liệu nhưng trước checkpoint tiếp theo. [Checkpoint](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/state/checkpoints/) · [Kafka delivery guarantees](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/datastream/kafka/#fault-tolerance)
+Nếu consumer trước đó đã dừng, mở lại với `--from-beginning` và tìm đúng timestamp để phân biệt bản ghi mới. Checkpoint phục hồi cả source offsets và state của operator. Kafka sink trong lab dùng `AT_LEAST_ONCE`, nên record đầu ra có thể lặp nếu failure xảy ra sau khi Kafka đã nhận dữ liệu nhưng trước checkpoint tiếp theo. [Checkpoint](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/ops/state/checkpoints/) · [Kafka delivery guarantees](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/connectors/datastream/kafka/#fault-tolerance)
 
 ## 4. Dừng job và đổi parallelism từ savepoint
 
@@ -121,7 +121,7 @@ printf '%s\n' 'lab:bike-01,1760000017000,60' | \
     --property parse.key=true --property key.separator=:
 ```
 
-Kết quả cần thấy là `bike-01,count,4,1760000017000`. `uid(...)` giúp Flink gắn state trong savepoint vào đúng operator. Lab giữ nguyên UID, tên state `event-count`, kiểu `Long` và max parallelism 128. Lệnh dừng ở trên cho phép resume streaming mà không đẩy watermark lên cực đại để đóng mọi cửa sổ. [Savepoints](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/state/savepoints/) · [Flink CLI](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/deployment/cli/)
+Kết quả cần thấy là `bike-01,count,4,1760000017000`. `uid(...)` giúp Flink gắn state trong savepoint vào đúng operator. Lab giữ nguyên UID, tên state `event-count`, kiểu `Long` và max parallelism 128. Lệnh dừng ở trên cho phép resume streaming mà không đẩy watermark lên cực đại để đóng mọi cửa sổ. [Savepoints](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/ops/state/savepoints/) · [Flink CLI](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/deployment/cli/)
 
 ## 5. Tự thay đổi lab
 

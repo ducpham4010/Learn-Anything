@@ -125,7 +125,7 @@ Nhánh `valid`. Điều kiện ở [dòng 52](../src/main/java/learn/flink/opera
 
 ## Tài liệu
 
-- [Process Function](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/process_function/)
-- [Side Outputs](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/side_output/)
+- [Process Function](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/process_function/)
+- [Side Outputs](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/side_output/)
 
 [Mục lục](../README.md) · [← 04. Rich function](04-rich-function.md) · [06. keyBy →](06-keyby.md)

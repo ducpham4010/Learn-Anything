@@ -4,7 +4,10 @@ COPY pom.xml .
 COPY src ./src
 RUN mvn -B -ntp package
 
-FROM flink:1.20.6-java17
+FROM flink:2.3.1-java17
+# Image chạy bằng user flink, nên cần root để tạo thư mục ở gốc filesystem rồi trả lại user flink.
+USER root
 RUN mkdir -p /flink-state/checkpoints /flink-state/savepoints \
     && chown -R flink:flink /flink-state
+USER flink
 COPY --from=build /build/target/flink-course.jar /opt/flink/usrlib/flink-course.jar

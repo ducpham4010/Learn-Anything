@@ -152,7 +152,7 @@ Caused by: java.lang.NumberFormatException: For input string: "abc"
 
 ## Tài liệu
 
-- [Operators: Map](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/#map)
-- [Type hints trong Java API](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/fault-tolerance/serialization/types_serialization/#type-hints-in-the-java-api)
+- [Operators: Map](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/overview/#map)
+- [Type hints trong Java API](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/fault-tolerance/serialization/types_serialization/#type-hints-in-the-java-api)
 
 [Mục lục](../README.md) · [← 00. Khung một job](00-job-skeleton.md) · [02. flatMap →](02-flatmap.md)

@@ -179,6 +179,6 @@ Chạy cả năm `--type` và trả lời: reading `bike-02 t=15000` thuộc bao
 
 ## Tài liệu
 
-- [Windows: Window Assigners](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/windows/#window-assigners)
+- [Windows: Window Assigners](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/windows/#window-assigners)
 
 [Mục lục](../README.md) · [← 11. Timer](11-timer.md) · [13. Window function →](13-window-function.md)

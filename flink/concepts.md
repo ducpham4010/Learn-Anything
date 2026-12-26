@@ -26,9 +26,9 @@ flowchart TD
 | `window` + `aggregate` | Một aggregate khi cửa sổ lab kích hoạt | Cộng số readings và tổng tốc độ theo thiết bị trong từng 10 giây |
 | `union` | Gộp các stream cùng kiểu | Đưa ba nhánh `count`, `window` và `late` về cùng Kafka sink |
 
-`reduce` có dạng `(T, T) -> T`. Ví dụ, `keyBy(...).reduce(...)` tạo kết quả tích lũy theo khóa và trả ra cùng kiểu dữ liệu. Trong bài tốc độ trung bình, `AggregateFunction<IN, ACC, OUT>` cho phép lưu cặp **count, sum** để tính trung bình ở cuối cửa sổ. `ProcessWindowFunction` sau đó gắn `deviceId`, thời điểm bắt đầu và kết thúc của window. [DataStream Operators](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/) · [Windows](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/windows/)
+`reduce` có dạng `(T, T) -> T`. Ví dụ, `keyBy(...).reduce(...)` tạo kết quả tích lũy theo khóa và trả ra cùng kiểu dữ liệu. Trong bài tốc độ trung bình, `AggregateFunction<IN, ACC, OUT>` cho phép lưu cặp **count, sum** để tính trung bình ở cuối cửa sổ. `ProcessWindowFunction` sau đó gắn `deviceId`, thời điểm bắt đầu và kết thúc của window. [DataStream Operators](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/overview/) · [Windows](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/windows/)
 
-Ở class `CountByDevice`, `open(OpenContext)` tạo handle tới state và đăng ký metric một lần cho mỗi lần khởi tạo operator instance. `processElement(...)` chạy với từng reading. `@Override` yêu cầu compiler kiểm tra signature. `transient` để Flink khởi tạo lại handle tại TaskManager. Giá trị `eventCount.value()` do Flink quản lý và được lưu theo từng khóa trong checkpoint. [Working with State](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/fault-tolerance/state/)
+Ở class `CountByDevice`, `open(OpenContext)` tạo handle tới state và đăng ký metric một lần cho mỗi lần khởi tạo operator instance. `processElement(...)` chạy với từng reading. `@Override` yêu cầu compiler kiểm tra signature. `transient` để Flink khởi tạo lại handle tại TaskManager. Giá trị `eventCount.value()` do Flink quản lý và được lưu theo từng khóa trong checkpoint. [Working with State](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/fault-tolerance/state/)
 
 ## Event time, watermark và late data
 
@@ -37,7 +37,7 @@ flowchart TD
 - **Tumbling window** chia event time thành các khoảng 10 giây liền nhau, chẳng hạn `[1760000000000, 1760000010000)`. Bản ghi có timestamp `1760000015000` giúp đẩy watermark qua cuối window đầu tiên khi các subtask còn lại idle. Window kế tiếp có thể chờ thêm record để đóng. Timer theo event time dựa vào tiến độ watermark.
 - **Late data** trong bài là reading đến sau khi watermark đã qua ngưỡng dọn window. Lab giữ allowed lateness mặc định bằng 0 và dùng `sideOutputLateData` để vẫn quan sát được reading này.
 
-[Watermark và idle input](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/event-time/generating_watermarks/) · [Allowed lateness](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/windows/#allowed-lateness)
+[Watermark và idle input](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/event-time/generating_watermarks/) · [Allowed lateness](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/windows/#allowed-lateness)
 
 ## Kafka connector, offsets và đảm bảo đầu ra
 
@@ -49,7 +49,7 @@ flowchart TD
 | `KafkaSink` | UTF-8 key là `deviceId`. Value là chuỗi CSV. Lab bật checkpoint và dùng `AT_LEAST_ONCE` |
 | Exactly-once với Kafka | Đổi sink sang `EXACTLY_ONCE`, cấu hình `transactionalIdPrefix` riêng cho job, đặt transaction timeout phù hợp với checkpoint và thời gian phục hồi, đọc với consumer `isolation.level=read_committed` |
 
-Quyết định partition cho Kafka đầu vào đến từ Kafka producer. `keyBy` trong Flink chọn subtask tính toán và là một lần phân phối lại theo khóa khi cần. Tăng partitions có thể tăng mức song song đọc. Một khóa có lưu lượng cao vẫn dồn tải lên một subtask của operator keyed. [Flink Kafka connector](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/datastream/kafka/)
+Quyết định partition cho Kafka đầu vào đến từ Kafka producer. `keyBy` trong Flink chọn subtask tính toán và là một lần phân phối lại theo khóa khi cần. Tăng partitions có thể tăng mức song song đọc. Một khóa có lưu lượng cao vẫn dồn tải lên một subtask của operator keyed. [Flink Kafka connector](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/connectors/datastream/kafka/)
 
 ## Operator, subtask, task và slot
 
@@ -64,7 +64,7 @@ Quyết định partition cho Kafka đầu vào đến từ Kafka producer. `key
 | Parallelism | Số subtask của một operator. Lab lấy mặc định từ CLI `-p`. Có thể đặt riêng qua `.setParallelism(n)` |
 | Max parallelism | Số key group và mức trần để scale operator keyed. Lab cố định 128 để đổi parallelism khi restore |
 
-Với cùng nhóm slot sharing, hai vertex có parallelism 2 thường cần **2 slot**, mỗi slot có thể chứa một subtask từ mỗi vertex. Nếu đổi job thành parallelism 4, cấp 4 slot cho bài này. Khi topic chỉ có 3 partition, tối đa 3 source reader có partition để xử lý dù graph có 4 source subtasks. [Flink Architecture](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/concepts/flink-architecture/) · [Jobs and Scheduling](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/internals/job_scheduling/)
+Với cùng nhóm slot sharing, hai vertex có parallelism 2 thường cần **2 slot**, mỗi slot có thể chứa một subtask từ mỗi vertex. Nếu đổi job thành parallelism 4, cấp 4 slot cho bài này. Khi topic chỉ có 3 partition, tối đa 3 source reader có partition để xử lý dù graph có 4 source subtasks. [Flink Architecture](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/concepts/flink-architecture/) · [Jobs and Scheduling](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/internals/job_scheduling/)
 
 ## Metrics để đọc khi job chậm
 
@@ -77,7 +77,7 @@ Với cùng nhóm slot sharing, hai vertex có parallelism 2 thường cần **2
 | Window không ra | Kiểm tra `currentInputWatermark` của window operator và timestamp của các reading mới. So các luồng đầu vào xem luồng nào đang giữ watermark |
 | Dữ liệu lỗi | `malformed_readings` tăng ở parser và `processed_readings` tăng sau filter. Hai counter này theo vòng đời subtask và có thể reset sau restart |
 
-**Counter** đếm số lần, **Gauge** đọc giá trị hiện tại, **Meter** theo dõi tốc độ và **Histogram** mô tả phân phối. Lab đăng ký metric Java qua `getRuntimeContext().getMetricGroup()`. Kiểm tra từng subtask trước khi cộng số liệu. [Flink Metrics](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/metrics/) · [Kafka Monitoring](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/datastream/kafka/#monitoring)
+**Counter** đếm số lần, **Gauge** đọc giá trị hiện tại, **Meter** theo dõi tốc độ và **Histogram** mô tả phân phối. Lab đăng ký metric Java qua `getRuntimeContext().getMetricGroup()`. Kiểm tra từng subtask trước khi cộng số liệu. [Flink Metrics](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/ops/metrics/) · [Kafka Monitoring](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/connectors/datastream/kafka/#monitoring)
 
 ## Checkpoint và savepoint
 
@@ -91,9 +91,9 @@ Với cùng nhóm slot sharing, hai vertex có parallelism 2 thường cần **2
 
 `env.enableCheckpointing(5_000)` dùng checkpoint mode mặc định `EXACTLY_ONCE` cho state do Flink quản lý. Kafka sink vẫn có delivery guarantee riêng theo cấu hình trong code.
 
-Checkpoint barriers đi qua job graph. Với **aligned checkpoint**, operator nhiều đầu vào phối hợp các barrier để snapshot tại cùng một ranh giới logic. **Unaligned checkpoint** có thể giảm thời gian chờ barrier khi có backpressure bằng cách lưu thêm dữ liệu đang nằm trong buffer. Trong bài này, **state backend** mặc định là HashMap và **checkpoint storage** là filesystem. Named volume chung cho hai loại Flink process đủ dùng trên máy lab. Với cluster nhiều máy, dùng storage mà tất cả worker và JobManager cùng truy cập được. [Checkpointing](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/fault-tolerance/checkpointing/) · [Checkpoint Storage](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/state/checkpoints/) · [Savepoints](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/state/savepoints/)
+Checkpoint barriers đi qua job graph. Với **aligned checkpoint**, operator nhiều đầu vào phối hợp các barrier để snapshot tại cùng một ranh giới logic. **Unaligned checkpoint** có thể giảm thời gian chờ barrier khi có backpressure bằng cách lưu thêm dữ liệu đang nằm trong buffer. Trong bài này, **state backend** mặc định là HashMap và **checkpoint storage** là filesystem. Named volume chung cho hai loại Flink process đủ dùng trên máy lab. Với cluster nhiều máy, dùng storage mà tất cả worker và JobManager cùng truy cập được. [Checkpointing](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/fault-tolerance/checkpointing/) · [Checkpoint Storage](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/ops/state/checkpoints/) · [Savepoints](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/ops/state/savepoints/)
 
-`flink savepoint <job-id> <path>` tạo snapshot trong khi job tiếp tục chạy. `flink stop --savepointPath <path> <job-id>` tạo snapshot và kết thúc job. `--drain` gửi watermark tối đa để kích hoạt các event-time timers còn lại trước khi dừng. Khi định resume streaming như bài lab, dùng `stop` mà không bật `--drain`. Khi nâng cấp code, giữ `uid(...)`, kiểm tra tính tương thích serializer của state và giữ max parallelism phù hợp. [Flink CLI](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/deployment/cli/) · [Application State Compatibility](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/upgrading/#application-state-compatibility)
+`flink savepoint <job-id> <path>` tạo snapshot trong khi job tiếp tục chạy. `flink stop --savepointPath <path> <job-id>` tạo snapshot và kết thúc job. `--drain` gửi watermark tối đa để kích hoạt các event-time timers còn lại trước khi dừng. Khi định resume streaming như bài lab, dùng `stop` mà không bật `--drain`. Khi nâng cấp code, giữ `uid(...)`, kiểm tra tính tương thích serializer của state và giữ max parallelism phù hợp. [Flink CLI](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/deployment/cli/) · [Application State Compatibility](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/ops/upgrading/#application-state-compatibility)
 
 ## Tự kiểm tra
 

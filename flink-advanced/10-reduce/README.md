@@ -29,7 +29,7 @@ flowchart TD
 | 2 | 10 | 2 | 12 |
 | 3 | 12 | 18 | 30 |
 
-Giá trị `12` là tổng tại thời điểm đọc xong record thứ hai. Consumer xử lý bản cập nhật lũy kế cho cùng key có thể giữ giá trị mới nhất. Nếu sum/max dùng window, quy tắc thời gian và thời điểm phát kết quả phụ thuộc window và trigger. [DataStream Operators](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/) · [Bài 12 · Window](../12-windows/README.md)
+Giá trị `12` là tổng tại thời điểm đọc xong record thứ hai. Consumer xử lý bản cập nhật lũy kế cho cùng key có thể giữ giá trị mới nhất. Nếu sum/max dùng window, quy tắc thời gian và thời điểm phát kết quả phụ thuộc window và trigger. [DataStream Operators](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/overview/) · [Bài 12 · Window](../12-windows/README.md)
 
 ## Job này trên runtime
 

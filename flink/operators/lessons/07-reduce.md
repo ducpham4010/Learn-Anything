@@ -101,6 +101,6 @@ Thêm đúng một dòng `count> (bike-03,1)` ở cuối. Không có dòng `redu
 
 ## Tài liệu
 
-- [Operators: Reduce](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/#reduce)
+- [Operators: Reduce](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/overview/#reduce)
 
 [Mục lục](../README.md) · [← 06. keyBy](06-keyby.md) · [08. sum, min, max, minBy, maxBy →](08-rolling-aggregation.md)

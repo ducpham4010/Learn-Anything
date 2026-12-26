@@ -6,7 +6,7 @@ Tài liệu này là bản đồ chung của khóa học. Nó trả lời ba câ
 2. **Code Java của tôi biến thành cái gì?** Một dòng `.map(...)` trở thành operator, task, subtask, slot và thread như thế nào.
 3. **Flink chạy job theo kiểu nào?** Session mode và Application mode khác nhau ở vòng đời cluster, nơi chạy `main()` và mức cô lập tài nguyên.
 
-Đọc lần lượt từ mục 1 đến mục 7 trước khi làm [bài 01](01-cluster-anatomy/README.md) và [bài 02](02-session-vs-application/README.md). Các mục 8 đến 11 dùng để tra cứu khi làm các bài về state, recovery và chẩn đoán. Mọi con số trong tài liệu, như số vertex, tên thread hay dung lượng slot, lấy từ các lần chạy thật với Flink **1.20.6** trong lab, trừ chỗ ghi rõ là tính theo lý thuyết. [Flink Architecture](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/concepts/flink-architecture/) · [Mục lục khóa học](README.md)
+Đọc lần lượt từ mục 1 đến mục 7 trước khi làm [bài 01](01-cluster-anatomy/README.md) và [bài 02](02-session-vs-application/README.md). Các mục 8 đến 11 dùng để tra cứu khi làm các bài về state, recovery và chẩn đoán. Mọi con số trong tài liệu, như số vertex, tên thread hay dung lượng slot, lấy từ các lần chạy thật với Flink **2.3.1** trong lab, trừ chỗ ghi rõ là tính theo lý thuyết. [Flink Architecture](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/concepts/flink-architecture/) · [Mục lục khóa học](README.md)
 
 ## Mục lục
 
@@ -28,7 +28,7 @@ Một cluster Flink có hai loại tiến trình. **JobManager** điều phối:
 
 ```mermaid
 flowchart TD
-    M["Client: flink run chạy main() và dựng JobGraph"]
+    M["Client: flink run chạy main() và dựng StreamGraph"]
     subgraph JM["Tiến trình JobManager"]
         REST["REST API và Web UI :8081"]
         D["Dispatcher"]
@@ -49,7 +49,7 @@ flowchart TD
         TM1 <-->|"Record đi qua mạng"| TM2
     end
     CK[("Checkpoint storage")]
-    M -->|"1 · Nộp JobGraph và JAR"| REST
+    M -->|"1 · Nộp StreamGraph và JAR"| REST
     REST --> D
     D -->|"2 · Tạo một JobMaster cho mỗi job"| JMA
     D --> JMB
@@ -82,23 +82,23 @@ Các thuật ngữ được nhóm theo câu hỏi mà chúng trả lời. Tên t
 | --- | --- | --- |
 | **Client** | Chương trình chạy `main()` của bạn, xây đồ thị và nộp cho cluster. Trong Application mode, phần việc này chạy bên trong JobManager | JVM `CliFrontend` khi gọi `flink run` |
 | **JobManager** | Tiến trình điều phối của cluster. Bên trong có Dispatcher, ResourceManager và một JobMaster cho mỗi job | Service `jobmanager`, cổng 8081 |
-| **Dispatcher** | Nhận job qua REST, tạo JobMaster cho từng job, phục vụ Web UI | Log `Received JobGraph submission` |
+| **Dispatcher** | Nhận job qua REST, tạo JobMaster cho từng job, phục vụ Web UI | Log `Received job submission` |
 | **ResourceManager** | Quản lý slot của toàn cluster: TaskManager nào có bao nhiêu slot, slot nào đang trống. Ở chế độ standalone, nó không tự khởi động thêm TaskManager | **Overview** → Total/Available Task Slots |
 | **JobMaster** | Quản lý **một** job: giữ ExecutionGraph, xin slot, deploy task, theo dõi lỗi và điều phối checkpoint của job đó | Trang chi tiết của một job trong UI |
-| **TaskManager** | Tiến trình worker, một JVM. Chạy các subtask, trao đổi record với TaskManager khác qua mạng | Service `taskmanager`. ID có dạng `172.20.0.3:34661-274c19` |
+| **TaskManager** | Tiến trình worker, một JVM. Chạy các subtask, trao đổi record với TaskManager khác qua mạng | Service `taskmanager`. ID có dạng `172.20.0.3:35515-077ac2` |
 | **REST API** | Giao diện HTTP của JobManager. Web UI và CLI đều gọi API này | `curl localhost:8081/overview` |
 
 ### Từ code đến đồ thị
 
 | Thuật ngữ | Nghĩa | Ví dụ trong lab |
 | --- | --- | --- |
-| **Application** | Chương trình Java có `main()`. Mỗi lần gọi `env.execute()` sinh ra một job | `AnatomyJob.main` |
+| **Application** | Chương trình Java có `main()`. Mỗi lần gọi `env.execute()` sinh ra một job. Từ Flink 2.3, cluster quản lý application như một tầng riêng phía trên job, có ID và trạng thái riêng | `AnatomyJob.main`. Tab **Applications** trong UI, `GET /applications/overview` |
 | **Job** | Một dataflow đã nộp, có JobID riêng và trạng thái như RUNNING, FINISHED, FAILED | `Cluster anatomy`, JobID 32 ký tự hex |
 | **DataStream** | Đối tượng Java mô tả một luồng record cùng kiểu. Gọi `map`, `filter`… trên DataStream chỉ **khai báo** bước xử lý, chưa chạy gì | `DataStream<Reading>` |
 | **Operator** | Một bước xử lý trong dataflow: source, map, filter, process, window, sink | `To reading`, `Drop negative` |
 | **User function** | Code bạn viết, được operator gọi cho từng record | `ToReading.map`, `CountPerDevice.processElement` |
-| **StreamGraph** | Đồ thị đầu tiên, mỗi operator là một node | 5 node trong `AnatomyJob` |
-| **JobGraph** | StreamGraph sau khi gộp các operator chain được. Mỗi node là một **JobVertex** | 2 vertex trong `AnatomyJob` ở chế độ mặc định |
+| **StreamGraph** | Đồ thị đầu tiên, mỗi operator là một node. Đây là thứ client nộp cho cluster | 5 node trong `AnatomyJob` |
+| **JobGraph** | StreamGraph sau khi JobMaster gộp các operator chain được. Mỗi node là một **JobVertex** | 2 vertex trong `AnatomyJob` ở chế độ mặc định |
 | **JobVertex (vertex)** | Một ô trên đồ thị của Flink UI. Tên ghép các operator bằng `->` | `Source: Numbers -> To reading -> Drop negative` |
 | **JobEdge** | Đường nối giữa hai vertex, mang kiểu phân phối như `HASH`, `FORWARD`, `REBALANCE` | Edge `HASH` sinh ra từ `keyBy` |
 | **ExecutionGraph** | Bản song song của JobGraph do JobMaster giữ: mỗi vertex nhân ra `parallelism` subtask | 4 ExecutionVertex khi p=2 |
@@ -135,7 +135,7 @@ Các thuật ngữ được nhóm theo câu hỏi mà chúng trả lời. Tên t
 
 ### 3.1 Client
 
-Client là nơi `main()` của bạn chạy trong Session mode. Khi gặp `env.execute()`, client chuyển các transformation đã khai báo thành StreamGraph, gộp thành JobGraph, rồi gửi JobGraph cùng JAR tới REST API của JobManager. Với `flink run -d` (detached), client in JobID rồi thoát. Job tiếp tục chạy trong cluster dù client đã tắt.
+Client là nơi `main()` của bạn chạy trong Session mode. Khi gặp `env.execute()`, client chuyển các transformation đã khai báo thành StreamGraph, rồi gửi StreamGraph cùng JAR tới REST API của JobManager. Bước gộp chain để ra JobGraph diễn ra sau đó, ở JobManager. Với `flink run -d` (detached), client in JobID rồi thoát. Job tiếp tục chạy trong cluster dù client đã tắt.
 
 Vì `main()` chạy ở client, các dòng `System.out.println` trong `main()` hiện ở terminal submit. Ngược lại, `System.out.println` trong `map` hay `print()` sink chạy trên TaskManager, nên kết quả nằm trong `docker compose logs taskmanager`. Đây là lý do terminal submit không hiện kết quả của job.
 
@@ -145,9 +145,9 @@ JobManager là một JVM chứa ba thành phần chính:
 
 | Thành phần | Số lượng | Trách nhiệm | Dấu vết trong lab |
 | --- | --- | --- | --- |
-| Dispatcher | 1 mỗi cluster | Nhận job qua REST, khởi tạo JobMaster, phục vụ Web UI | Log `Received JobGraph submission 'Cluster anatomy'` |
+| Dispatcher | 1 mỗi cluster | Nhận job qua REST, khởi tạo JobMaster, phục vụ Web UI | Log `Received job submission 'Cluster anatomy'` |
 | ResourceManager | 1 mỗi cluster | Theo dõi TaskManager và slot, khớp yêu cầu slot của các job với slot trống | `GET /overview`, `GET /taskmanagers` |
-| JobMaster | 1 mỗi job đang chạy | Biến JobGraph thành ExecutionGraph, xin slot, deploy subtask, xử lý lỗi, kích hoạt checkpoint | Trang job, tab **Exceptions**, **Checkpoints** |
+| JobMaster | 1 mỗi job đang chạy | Dịch StreamGraph thành JobGraph, nhân ra ExecutionGraph, xin slot, deploy subtask, xử lý lỗi, kích hoạt checkpoint | Trang job, tab **Exceptions**, **Checkpoints** |
 
 Sơ đồ dưới đây là thứ tự sự kiện khi bạn submit một job vào cluster đã có sẵn TaskManager:
 
@@ -159,10 +159,10 @@ sequenceDiagram
     participant RM as ResourceManager
     participant TM as TaskManager
     TM->>RM: Đăng ký, báo có 2 slot
-    C->>D: Nộp JobGraph và JAR qua REST
+    C->>D: Nộp StreamGraph và JAR qua REST
     D->>JMa: Tạo JobMaster cho job mới
     D-->>C: Trả JobID
-    JMa->>JMa: Dựng ExecutionGraph từ JobGraph
+    JMa->>JMa: Gộp chain ra JobGraph, dựng ExecutionGraph
     JMa->>RM: Khai báo cần N slot
     RM->>TM: Yêu cầu cấp slot cho job
     TM->>JMa: Offer slot
@@ -190,7 +190,7 @@ Bên trong một TaskManager:
 - **Nhiều subtask ở cùng TaskManager** dùng chung JVM, kết nối TCP và heartbeat. Record giữa hai subtask cùng JVM vẫn đi qua buffer nếu chúng không nằm trong cùng chain.
 - **Record giữa hai TaskManager** được serialize, đi qua network buffer và TCP. Đây là chi phí của shuffle, `keyBy` và rebalance.
 
-[Task Slots and Resources](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/concepts/flink-architecture/#task-slots-and-resources) · [TaskManager memory](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/deployment/memory/mem_setup_tm/)
+[Task Slots and Resources](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/concepts/flink-architecture/#task-slots-and-resources) · [TaskManager memory](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/deployment/memory/mem_setup_tm/)
 
 ## 4. Từ code Java đến thread: bốn lớp đồ thị
 
@@ -247,9 +247,11 @@ flowchart TD
 | Lớp | Ai tạo | Ở đâu | Bạn thấy nó ở đâu |
 | --- | --- | --- | --- |
 | StreamGraph | `env.execute()` | Client trong Session mode, JobManager trong Application mode | Không hiện trực tiếp. Suy ra từ code |
-| JobGraph | Bộ sinh JobGraph, sau bước chaining | Như trên | Đồ thị trong Flink UI, `GET /jobs/<id>/plan` |
+| JobGraph | JobMaster, bằng bước chaining trên StreamGraph | JobManager, ở cả hai mode | Đồ thị trong Flink UI, `GET /jobs/<id>/plan` |
 | ExecutionGraph | JobMaster | JobManager | Tab **SubTasks** của từng vertex, `GET /jobs/<id>/vertices/<vertex-id>` |
 | Thực thi | Scheduler deploy subtask vào slot | TaskManager | Thread dump, `bash ../_shared/flink-inspect.sh threads`, log |
+
+**Nếu bạn đọc tài liệu Flink 1.x:** ở đó client tự gộp chain và nộp JobGraph. Flink 2.x chuyển bước này sang JobManager, và client nộp StreamGraph. Một số trang trong docs 2.3 vẫn viết client nộp JobGraph, nên khóa học đối chiếu với mã nguồn bản 2.3.1: [`AbstractSessionClusterExecutor`](https://github.com/apache/flink/blob/release-2.3.1/flink-clients/src/main/java/org/apache/flink/client/deployment/executors/AbstractSessionClusterExecutor.java#L93) nộp StreamGraph, [`DefaultSchedulerFactory`](https://github.com/apache/flink/blob/release-2.3.1/flink-runtime/src/main/java/org/apache/flink/runtime/scheduler/DefaultSchedulerFactory.java#L91-L92) sinh JobGraph khi JobMaster khởi tạo scheduler.
 
 Bảng dưới ánh xạ từng dòng code sang runtime khi chạy `AnatomyJob` với p=2 trên một TaskManager có 2 slot:
 
@@ -266,7 +268,7 @@ Bảng dưới ánh xạ từng dòng code sang runtime khi chạy `AnatomyJob` 
 Một dòng log thật của bài 01 khi chạy hai TaskManager cho thấy record đi qua hai subtask ở hai JVM:
 
 ```text
-anatomy:2> key=bike-0 input=0 speed=0 count=1 | before keyBy: [Source: Numbers -> To reading -> Drop negative (1/2)#0] @ 172.20.0.4 | after keyBy: [Count per device -> Sink: Print (2/2)#0] @ 172.20.0.3
+anatomy:2> key=bike-0 input=0 speed=0 count=1 | before keyBy: [Source: Numbers -> To reading -> Drop negative (1/2)#0] @ 172.20.0.3 | after keyBy: [Count per device -> Sink: Print (2/2)#0] @ 172.20.0.4
 ```
 
 Tiền tố `anatomy:2>` do print sink thêm vào. Số `2` là chỉ số subtask cộng 1, khớp với `(2/2)` trong tên thread.
@@ -305,7 +307,7 @@ Năm quy tắc sau đủ để dự đoán UI trước khi submit, với cấu h
 | "Hai TaskManager × 1 slot giống một TaskManager × 2 slot" | Cùng 2 slot, nhưng 2 JVM có heap, CPU và mạng riêng, và record đi qua TCP thay vì trong một JVM |
 | "Tăng parallelism luôn nhanh hơn" | Một key nóng vẫn chỉ vào một subtask. Kafka source không chạy nhiều reader hơn số partition. Sink có thể là nút cổ chai |
 
-[Jobs and Scheduling](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/internals/job_scheduling/) · [Task chaining and resource groups](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/#task-chaining-and-resource-groups)
+[Jobs and Scheduling](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/internals/job_scheduling/) · [Task chaining and resource groups](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/overview/#task-chaining-and-resource-groups)
 
 ## 6. Record đi giữa các subtask thế nào
 
@@ -330,13 +332,13 @@ Deployment mode trả lời hai câu hỏi: **cluster sống bao lâu và chia s
 | --- | --- | --- |
 | Vòng đời cluster | Khởi động trước, sống độc lập với các job | Sinh ra cho một ứng dụng, tắt khi ứng dụng kết thúc |
 | Số job | Nhiều job từ nhiều người nộp | Các job của một ứng dụng duy nhất |
-| `main()` chạy ở | Client (`flink run`) | JobManager |
-| Nộp job thế nào | `flink run`, REST `/jars/upload` | Khởi động cluster cùng JAR và tên class. REST không nhận job mới |
+| `main()` chạy ở | Client khi dùng `flink run`. JobManager khi gọi REST `/jars/<jar-id>/run-application` | JobManager |
+| Nộp job thế nào | `flink run`, hoặc REST `/jars/upload` rồi `/jars/<jar-id>/run-application` | Khởi động cluster cùng JAR và tên class. REST không nhận job mới |
 | Cô lập | Job dùng chung JobManager và TaskManager. TaskManager chết thì mọi job có task trên đó đều lỗi | Mỗi ứng dụng có JobManager và TaskManager riêng |
 | Lệnh Docker trong lab | `jobmanager` và `taskmanager` | `standalone-job --job-classname ...` và `taskmanager` |
 | Khi nào dùng | Phát triển, thử nghiệm, nhiều job ngắn, SQL Client | Job production chạy dài, cần cô lập |
 
-Per-Job mode là chế độ thứ ba, chỉ có trên YARN. Nó đã deprecated từ Flink 1.15 và bị loại bỏ ở Flink 2.0, nên khóa học không thực hành. Chế độ triển khai cũng độc lập với **resource provider**: standalone (Docker trong lab), Kubernetes hoặc YARN đều có Session và Application mode. [Bài 02](02-session-vs-application/README.md) thực hành cả hai mode với cùng một JAR. [Deployment Modes](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/deployment/overview/#deployment-modes)
+Tài liệu Flink 1.x còn nhắc tới Per-Job mode, chế độ thứ ba chỉ có trên YARN. Flink 2.0 đã bỏ chế độ này. Chế độ triển khai cũng độc lập với **resource provider**: standalone (Docker trong lab), Kubernetes hoặc YARN đều có Session và Application mode. [Bài 02](02-session-vs-application/README.md) thực hành cả hai mode với cùng một JAR. [Deployment Modes](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/deployment/overview/#deployment-modes)
 
 ## 8. Thời gian và state nằm ở đâu
 
@@ -369,7 +371,7 @@ flowchart TD
 
 Ví dụ: job đã in record số 48 rồi TaskManager dừng trước checkpoint tiếp theo. Checkpoint gần nhất dừng ở mốc trước 48, nên Flink replay 48 với state đã khôi phục. Với stdout, dòng 48 có thể xuất hiện hai lần. Với Kafka sink transactional, consumer `read_committed` chỉ thấy output sau khi transaction được commit. Bài 15 chứng minh **state recovery**, bài 17 chứng minh **transaction visibility**. [Bài 15](15-checkpoints/README.md) · [Bài 16](16-savepoints/README.md) · [Bài 17](17-kafka-exactly-once/README.md)
 
-Cluster lab chỉ có một JobManager và không bật High Availability. Nếu JobManager dừng, mọi job đang điều phối đều mất. Muốn dừng cả stack rồi chạy tiếp, tạo savepoint trước và submit lại với đường dẫn savepoint. Cluster nhiều máy cần checkpoint storage mà mọi JobManager và TaskManager cùng truy cập được, ví dụ S3 hoặc HDFS. [Checkpoint Storage](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/state/checkpoints/) · [Savepoints](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/state/savepoints/)
+Cluster lab chỉ có một JobManager và không bật High Availability. Nếu JobManager dừng, mọi job đang điều phối đều mất. Muốn dừng cả stack rồi chạy tiếp, tạo savepoint trước và submit lại với đường dẫn savepoint. Cluster nhiều máy cần checkpoint storage mà mọi JobManager và TaskManager cùng truy cập được, ví dụ S3 hoặc HDFS. [Checkpoint Storage](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/ops/state/checkpoints/) · [Savepoints](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/ops/state/savepoints/)
 
 ## 10. File nào có hiệu lực khi sửa cấu hình
 
@@ -398,4 +400,4 @@ Từ thư mục bài, `docker compose config` in cấu hình sau khi Compose res
 | Restore báo state không ánh xạ được | Operator UID và serializer của state | [16 · Savepoint](16-savepoints/README.md) |
 | Kafka record chưa hiện với `read_committed` | Transaction còn mở hay đã commit, checkpoint mới nhất | [17 · Exactly-once](17-kafka-exactly-once/README.md) |
 
-Từ terminal, các endpoint REST hữu ích nhất là `GET /overview` (slot), `GET /jobs/<id>` (vertex), `GET /jobs/<id>/plan` (edge), `GET /jobs/<id>/vertices/<vertex-id>` (subtask và TaskManager), `GET /taskmanagers/<tm-id>/thread-dump` (thread) và `GET /jobs/<id>/checkpoints` (snapshot). Script [`flink-inspect.sh`](_shared/flink-inspect.sh) gom các lệnh đó lại. Cổng Prometheus của mỗi TaskManager được Docker cấp động, tra bằng `docker compose port taskmanager 9249`, thêm `--index 2` cho TaskManager thứ hai. [Flink REST API](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/rest_api/)
+Từ terminal, các endpoint REST hữu ích nhất là `GET /overview` (slot), `GET /applications/overview` (application và số job của nó), `GET /jobs/<id>` (vertex), `GET /jobs/<id>/plan` (edge), `GET /jobs/<id>/vertices/<vertex-id>` (subtask và TaskManager), `GET /taskmanagers/<tm-id>/thread-dump` (thread) và `GET /jobs/<id>/checkpoints` (snapshot). Script [`flink-inspect.sh`](_shared/flink-inspect.sh) gom các lệnh đó lại. Cổng Prometheus của mỗi TaskManager được Docker cấp động, tra bằng `docker compose port taskmanager 9249`, thêm `--index 2` cho TaskManager thứ hai. [Flink REST API](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/ops/rest_api/)

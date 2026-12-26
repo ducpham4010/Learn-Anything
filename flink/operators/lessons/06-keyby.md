@@ -133,7 +133,7 @@ Không. Chỉ có 128 key group, nên tối đa 128 subtask nhận được key.
 
 ## Tài liệu
 
-- [Operators: KeyBy](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/#keyby)
-- [Keyed DataStream](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/fault-tolerance/state/#keyed-datastream)
+- [Operators: KeyBy](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/overview/#keyby)
+- [Keyed DataStream](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/fault-tolerance/state/#keyed-datastream)
 
 [Mục lục](../README.md) · [← 05. ProcessFunction và side output](05-process-function.md) · [07. reduce →](07-reduce.md)

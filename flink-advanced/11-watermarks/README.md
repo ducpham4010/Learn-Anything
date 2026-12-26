@@ -33,7 +33,7 @@ sequenceDiagram
 
 ### Khi có nhiều input
 
-Watermark downstream đi theo mốc nhỏ nhất của các kênh đang hoạt động. Nếu hai kênh lần lượt ở 10.499 và 6.499, downstream mới tiến tới 6.499. Khi kênh thứ hai được đánh dấu idle, nó tạm thời không giữ watermark lại. Lab chạy parallelism 1 để cô lập tác động của `delayMs`. Trong luồng live, chiến lược có thể phát theo chu kỳ và cấu hình idleness cho nguồn bị im lặng. [Generating Watermarks](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/event-time/generating_watermarks/)
+Watermark downstream đi theo mốc nhỏ nhất của các kênh đang hoạt động. Nếu hai kênh lần lượt ở 10.499 và 6.499, downstream mới tiến tới 6.499. Khi kênh thứ hai được đánh dấu idle, nó tạm thời không giữ watermark lại. Lab chạy parallelism 1 để cô lập tác động của `delayMs`. Trong luồng live, chiến lược có thể phát theo chu kỳ và cấu hình idleness cho nguồn bị im lặng. [Generating Watermarks](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/event-time/generating_watermarks/)
 
 ## Job này trên runtime
 

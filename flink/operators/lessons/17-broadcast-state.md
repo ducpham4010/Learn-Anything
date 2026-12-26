@@ -130,6 +130,6 @@ Event vẫn chỉ xuất hiện một lần, chia vòng cho ba subtask.
 
 ## Tài liệu
 
-- [The Broadcast State Pattern](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/fault-tolerance/broadcast_state/)
+- [The Broadcast State Pattern](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/fault-tolerance/broadcast_state/)
 
 [Mục lục](../README.md) · [← 16. connect](16-connect.md) · [18. Join →](18-joins.md)

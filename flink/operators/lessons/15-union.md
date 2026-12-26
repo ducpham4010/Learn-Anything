@@ -104,6 +104,6 @@ Muốn xử lý chung hai stream khác kiểu, dùng `connect` ([bài 16](16-con
 
 ## Tài liệu
 
-- [Operators: Union](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/#union)
+- [Operators: Union](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/overview/#union)
 
 [Mục lục](../README.md) · [← 14. Late data](14-late-data.md) · [16. connect →](16-connect.md)

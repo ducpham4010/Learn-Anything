@@ -161,7 +161,7 @@ Chạy `--strategy broadcast | wc -l` và `--strategy global | sort`. Đoán tr�
 
 ## Tài liệu
 
-- [Operators: Physical Partitioning](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/#physical-partitioning)
-- [Task chaining and resource groups](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/#task-chaining-and-resource-groups)
+- [Operators: Physical Partitioning](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/overview/#physical-partitioning)
+- [Task chaining and resource groups](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/overview/#task-chaining-and-resource-groups)
 
 [Mục lục](../README.md) · [← 18. Join](18-joins.md) · [20. Async I/O →](20-async-io.md)

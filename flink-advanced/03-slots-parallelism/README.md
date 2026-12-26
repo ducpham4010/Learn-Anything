@@ -105,7 +105,7 @@ Scheduler còn phải tìm được slot **trống** và **đủ tài nguyên**.
 ```mermaid
 flowchart TD
     C["Compose đặt FLINK_SLOTS"] --> T["TaskManager đăng ký slot với ResourceManager"]
-    S["CLI nộp JobGraph với parallelism"] --> R["JobMaster tính số slot cần"]
+    S["CLI nộp job với parallelism"] --> R["JobMaster tính số slot cần"]
     R --> D{"Đủ slot trống?"}
     T --> D
     D -->|"Có"| E["Deploy subtask, job RUNNING"]
@@ -131,7 +131,7 @@ bash ../_shared/flink-inspect.sh cluster
 bash ../_shared/flink-job.sh run SlotsJob 2
 ```
 
-CLI trả JobID ngay, vì Dispatcher đã **nhận** job. Nhận job không có nghĩa là job được **lập lịch**. Job cần 2 slot, cluster có 1, nên sau vài giây job chuyển **FAILED**. Lần đo tham chiếu mất khoảng 9 giây. Mở tab **Exceptions** của job:
+CLI trả JobID ngay, vì Dispatcher đã **nhận** job. Nhận job không có nghĩa là job được **lập lịch**. Job cần 2 slot, cluster có 1, nên sau vài giây job chuyển **FAILED**. Lần đo tham chiếu mất khoảng 7 giây. Mở tab **Exceptions** của job:
 
 ```text
 NoResourceAvailableException: Could not acquire the minimum required resources.
@@ -143,8 +143,8 @@ Có thể xem cùng lỗi trong `docker compose logs jobmanager`.
 
 | Tình huống | Scheduler làm gì | Ví dụ |
 | --- | --- | --- |
-| JobManager mới khởi động chưa tới 12 giây | ResourceManager chờ TaskManager đăng ký thêm cho hết khoảng startup rồi mới kết luận thiếu slot | Bước A: FAILED sau khoảng 9 giây |
-| Cluster đã chạy quá khoảng startup, không đủ slot trống | Báo lỗi gần như ngay lập tức, vì standalone không tự thêm TaskManager. Slot đang bị job khác giữ cũng không tính là trống | Bước C1: FAILED sau khoảng 0,1 giây. Bài 02 bước A4: FAILED sau khoảng 1 giây |
+| JobManager mới khởi động chưa tới 12 giây | ResourceManager chờ TaskManager đăng ký thêm cho hết khoảng startup rồi mới kết luận thiếu slot | Bước A: FAILED sau khoảng 7 giây |
+| Cluster đã chạy quá khoảng startup, không đủ slot trống | Báo lỗi gần như ngay lập tức, vì standalone không tự thêm TaskManager. Slot đang bị job khác giữ cũng không tính là trống | Bước C1: FAILED sau khoảng 0,1 giây. Bài 02 bước A4: cũng khoảng 0,1 giây |
 
 Khoảng startup do `resourcemanager.standalone.start-up-time` quyết định, mặc định bằng `slot.request.timeout`, tức 12 giây trong lab.
 
@@ -180,8 +180,8 @@ docker compose logs --since "$FROM" taskmanager | grep -oE 'worker=[01] parallel
 
 | Parallelism | Điều cần thấy | Thời gian chờ I/O theo lý thuyết | Duration đo được |
 | --- | --- | ---: | ---: |
-| 1 | Cả 160 record qua một map subtask | 160 × 75 ms = 12 giây | 12,5–12,8 giây |
-| 2 | `80 worker=0` và `80 worker=1` | 80 × 75 ms = 6 giây | 6,5 giây |
+| 1 | Cả 160 record qua một map subtask | 160 × 75 ms = 12 giây | 12,7 giây |
+| 2 | `80 worker=0` và `80 worker=1` | 80 × 75 ms = 6 giây | 6,7 giây |
 
 Duration trong UI còn gồm thời gian khởi tạo, lập lịch và truyền dữ liệu. Thời gian giảm gần một nửa vì hai map subtask chờ I/O song song. Kết quả sẽ khác nếu workload dùng nhiều CPU mà container ít core, nếu một key nóng dồn record vào một subtask ([bài 09](../09-keyed-state/README.md)), hoặc nếu sink chậm ([bài 14](../14-metrics-backpressure/README.md)).
 
@@ -203,19 +203,19 @@ bash ../_shared/flink-inspect.sh cluster
 bash ../_shared/flink-inspect.sh job
 ```
 
-Lần này job chạy và **FINISHED** sau khoảng 6,6 giây. `flink-inspect.sh cluster` cho thấy 4 slot trên hai TaskManager đã cấp cho cùng một JobID. Chạy `flink-inspect.sh` ngay sau khi submit, vì job chỉ chạy vài giây. Số vertex, số subtask và số map subtask không đổi. Hai slot thêm chỉ phục vụ việc tách source sang slot riêng. Vì vậy, tách slot sharing group chỉ đáng làm khi bạn muốn cô lập một bước nặng, không phải để tăng tốc.
+Lần này job chạy và **FINISHED** sau khoảng 7 giây. `flink-inspect.sh cluster` cho thấy 4 slot trên hai TaskManager đã cấp cho cùng một JobID. Chạy `flink-inspect.sh` ngay sau khi submit, vì job chỉ chạy vài giây. Số vertex, số subtask và số map subtask không đổi. Hai slot thêm chỉ phục vụ việc tách source sang slot riêng. Vì vậy, tách slot sharing group chỉ đáng làm khi bạn muốn cô lập một bước nặng, không phải để tăng tốc.
 
 ## 4. Đối chiếu kết quả
 
 | Bước | Cluster | Job | Kết quả đo được |
 | --- | --- | --- | --- |
-| A | 1 TM × 1 slot | p=2 | FAILED sau khoảng 9 giây, `NoResourceAvailableException` |
-| B1 | 1 TM × 1 slot | p=1 | FINISHED, 12,8 giây, 160 record qua `worker=0` |
-| B2 | 1 TM × 2 slot | p=2 | FINISHED, 6,5 giây, 80 record mỗi worker |
+| A | 1 TM × 1 slot | p=2 | FAILED sau khoảng 7 giây, `NoResourceAvailableException` |
+| B1 | 1 TM × 1 slot | p=1 | FINISHED, 12,7 giây, 160 record qua `worker=0` |
+| B2 | 1 TM × 2 slot | p=2 | FINISHED, 6,7 giây, 80 record mỗi worker |
 | C1 | 1 TM × 2 slot | p=2, `--isolate true` | FAILED sau khoảng 0,1 giây, `NoResourceAvailableException` |
-| C2 | 2 TM × 2 slot | p=2, `--isolate true` | FINISHED, 6,6 giây, 80 record mỗi worker, 4 slot đã cấp |
+| C2 | 2 TM × 2 slot | p=2, `--isolate true` | FINISHED, 7,0 giây, 80 record mỗi worker, 4 slot đã cấp |
 
-Số liệu từ một lần chạy với Flink 1.20.6 trên Docker Desktop. Duration trên máy bạn sẽ lệch, nhưng tỉ lệ giữa p=1 và p=2 cần gần 2:1.
+Số liệu từ một lần chạy với Flink 2.3.1 trên Docker Desktop. Duration trên máy bạn sẽ lệch, nhưng tỉ lệ giữa p=1 và p=2 cần gần 2:1.
 
 **Cách đọc thí nghiệm:**
 
@@ -230,7 +230,7 @@ Số liệu từ một lần chạy với Flink 1.20.6 trên Docker Desktop. Dur
 3. **Job có source p=1 và map p=4, cùng group mặc định. Cần bao nhiêu slot?** 4, bằng parallelism lớn nhất trong group.
 4. **Đặt `--isolate true` cho job ở câu 3, với source ở `default`, map và print ở `workers` với p=4. Cần bao nhiêu slot?** 1 + 4 = 5.
 
-[Flink Architecture](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/concepts/flink-architecture/#task-slots-and-resources) · [Jobs and Scheduling](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/internals/job_scheduling/) · [Configuration](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/deployment/config/) · [Bài 04 · Chaining và shuffle](../04-chaining-shuffle/README.md)
+[Flink Architecture](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/concepts/flink-architecture/#task-slots-and-resources) · [Jobs and Scheduling](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/internals/job_scheduling/) · [Configuration](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/deployment/config/) · [Bài 04 · Chaining và shuffle](../04-chaining-shuffle/README.md)
 
 ## Kết thúc lab
 

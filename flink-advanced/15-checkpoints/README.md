@@ -29,7 +29,7 @@ sequenceDiagram
     J->>O: Khôi phục state từ n
 ```
 
-Sơ đồ giản lược các task và xác nhận của sink. Trong lab, JobManager và TaskManager đều mount `/flink-state`. Checkpoint storage giữ snapshot trên filesystem đó. Restart strategy fixed-delay được đặt trong `RecoveryJob` để job thử chạy lại sau lỗi worker. Hai phần cấu hình giải quyết hai việc: **khi nào thử restart** và **lấy state ở mốc nào**. [Flink Checkpointing](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/fault-tolerance/checkpointing/) · [Checkpoint Storage](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/state/checkpoints/)
+Sơ đồ giản lược các task và xác nhận của sink. Trong lab, JobManager và TaskManager đều mount `/flink-state`. Checkpoint storage giữ snapshot trên filesystem đó. Restart strategy fixed-delay được đặt trong `RecoveryJob` để job thử chạy lại sau lỗi worker. Hai phần cấu hình giải quyết hai việc: **khi nào thử restart** và **lấy state ở mốc nào**. [Flink Checkpointing](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/fault-tolerance/checkpointing/) · [Checkpoint Storage](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/ops/state/checkpoints/)
 
 ## Job này trên runtime
 
@@ -37,7 +37,7 @@ Sơ đồ giản lược các task và xác nhận của sink. Trong lab, JobMan
 Source: Sequence source  --HASH-->  Count per device -> Sink: Print to Std. Out
 ```
 
-Với p=1, job có 2 vertex, 2 subtask và 1 slot. Checkpoint barrier đi từ source qua edge `HASH` tới operator đếm. Source subtask chụp vị trí đọc, operator đếm chụp `ValueState` của mọi key nó giữ. Khi TaskManager dừng, **cả hai subtask** đều mất, vì cùng nằm trên TaskManager đó. JobMaster deploy lại cả hai với attempt mới, và mỗi subtask nạp lại phần snapshot của mình. Hậu tố attempt trong tên thread tăng lên. Lần chạy tham chiếu cho thấy `#2` thay vì `#1`, nghĩa là JobMaster đã deploy lại hai lần trước khi job chạy ổn định. Restart strategy fixed-delay cho phép tối đa 5 lần thử, mỗi lần cách 2 giây. Tab **Exceptions** liệt kê lần thử nào thất bại và vì sao. Xem bằng `bash ../_shared/flink-inspect.sh threads` trước và sau khi restart:
+Với p=1, job có 2 vertex, 2 subtask và 1 slot. Checkpoint barrier đi từ source qua edge `HASH` tới operator đếm. Source subtask chụp vị trí đọc, operator đếm chụp `ValueState` của mọi key nó giữ. Khi TaskManager dừng, **cả hai subtask** đều mất, vì cùng nằm trên TaskManager đó. JobMaster deploy lại cả hai với attempt mới, và mỗi subtask nạp lại phần snapshot của mình. Hậu tố attempt trong tên thread tăng lên. Lần chạy tham chiếu cho thấy `#2` thay vì `#1`. Tab **Exceptions** giải thích: lỗi đầu là `The TaskExecutor is shutting down`, còn lần thử lại đầu tiên gặp `NoResourceAvailableException` vì TaskManager mới chưa kịp đăng ký slot. Restart strategy fixed-delay cho phép tối đa 5 lần thử, mỗi lần cách 2 giây, nên lần thử sau thành công. Xem bằng `bash ../_shared/flink-inspect.sh threads` trước và sau khi restart:
 
 ```text
   thread: Count per device -> Sink: Print to Std. Out (1/1)#0

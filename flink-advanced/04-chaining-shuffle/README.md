@@ -60,7 +60,7 @@ flowchart LR
 | `RESCALE` | `rescale()` | Vòng tròn trong một nhóm nhỏ downstream | Ít kết nối hơn rebalance |
 | `BROADCAST` | `broadcast()` | Mọi subtask downstream | Dùng cho dữ liệu cấu hình nhỏ |
 
-[Task chaining and resource groups](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/#task-chaining-and-resource-groups) · [Physical partitioning](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/#physical-partitioning)
+[Task chaining and resource groups](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/overview/#task-chaining-and-resource-groups) · [Physical partitioning](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/overview/#physical-partitioning)
 
 ## 2. Code của lab
 
@@ -118,7 +118,7 @@ docker compose logs --since "$FROM" taskmanager | grep -cE 'origin=0 destination
 
 ## 5. Đối chiếu kết quả
 
-Kết quả thật với Flink 1.20.6:
+Kết quả thật với Flink 2.3.1:
 
 | Chế độ | Vertex trên UI | Edge | Dòng output | Record đổi subtask |
 | --- | --- | --- | ---: | ---: |
@@ -129,10 +129,10 @@ Kết quả thật với Flink 1.20.6:
 Một đoạn log của chế độ `shuffle`:
 
 ```text
-route:2> input=0 origin=0 destination=1
 route:1> input=1 origin=0 destination=0
+route:2> input=0 origin=0 destination=1
+route:1> input=3 origin=0 destination=0
 route:2> input=2 origin=0 destination=1
-route:2> input=4 origin=0 destination=1
 ```
 
 Subtask 0 của map đầu gửi xen kẽ sang subtask 1 và subtask 0 của map sau. Mỗi upstream subtask có 8 record, chia đều cho hai downstream subtask. Vì vậy đúng một nửa số record, 8/16, đổi chỉ số. Subtask downstream nhận record đầu tiên được chọn ngẫu nhiên, nên số cụ thể đổi chỉ số có thể khác giữa các lần chạy, còn tổng 8 thì không đổi. Tiền tố `route:2>` là số thứ tự của sink subtask, bắt đầu từ 1, nên `route:2>` khớp với `destination=1`.

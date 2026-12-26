@@ -2,11 +2,11 @@ package learn.flink.operators;
 
 import java.time.Duration;
 
-import org.apache.flink.api.java.utils.ParameterTool;
 import org.apache.flink.streaming.api.datastream.SingleOutputStreamOperator;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
 import org.apache.flink.streaming.api.windowing.assigners.TumblingEventTimeWindows;
 import org.apache.flink.util.OutputTag;
+import org.apache.flink.util.ParameterTool;
 
 /**
  * Late data trong window: {@code allowedLateness} giữ window thêm một khoảng sau khi đã phát,

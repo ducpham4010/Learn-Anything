@@ -168,7 +168,7 @@ Thêm record có timestamp lớn hơn 12000, ví dụ `15000`. Lúc record này 
 
 ## Tài liệu
 
-- [Timely Stream Processing](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/concepts/time/)
-- [Generating Watermarks](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/event-time/generating_watermarks/)
+- [Timely Stream Processing](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/concepts/time/)
+- [Generating Watermarks](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/event-time/generating_watermarks/)
 
 [Mục lục](../README.md) · [← 09. Keyed state](09-keyed-state.md) · [11. Timer →](11-timer.md)

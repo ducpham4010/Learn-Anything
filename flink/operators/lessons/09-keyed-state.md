@@ -133,7 +133,7 @@ Một key duy nhất cũng nghĩa là mọi record dồn về một subtask, dù
 
 ## Tài liệu
 
-- [Working with State](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/fault-tolerance/state/)
-- [State Time-To-Live (TTL)](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/fault-tolerance/state/#state-time-to-live-ttl)
+- [Working with State](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/fault-tolerance/state/)
+- [State Time-To-Live (TTL)](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/fault-tolerance/state/#state-time-to-live-ttl)
 
 [Mục lục](../README.md) · [← 08. sum, min, max, minBy, maxBy](08-rolling-aggregation.md) · [10. Watermark →](10-watermark.md)

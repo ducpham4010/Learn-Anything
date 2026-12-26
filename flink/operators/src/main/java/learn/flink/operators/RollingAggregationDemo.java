@@ -1,9 +1,9 @@
 package learn.flink.operators;
 
-import org.apache.flink.api.java.utils.ParameterTool;
 import org.apache.flink.streaming.api.datastream.DataStream;
 import org.apache.flink.streaming.api.datastream.KeyedStream;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
+import org.apache.flink.util.ParameterTool;
 
 /**
  * Các aggregation dựng sẵn trên KeyedStream: {@code sum}, {@code min}, {@code max}, {@code minBy}, {@code maxBy}.

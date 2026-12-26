@@ -99,7 +99,7 @@ Chạy lần lượt `--agg sum`, `--agg min`, `--agg minBy` và đối chiếu 
 
 ## Tài liệu
 
-- [KeyedStream Javadoc](https://nightlies.apache.org/flink/flink-docs-release-1.20/api/java/org/apache/flink/streaming/api/datastream/KeyedStream.html): mô tả `sum`, `min`, `minBy`, `max`, `maxBy`
-- [Operators: Reduce](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/#reduce)
+- [KeyedStream Javadoc](https://nightlies.apache.org/flink/flink-docs-release-2.3/api/java/org/apache/flink/streaming/api/datastream/KeyedStream.html): mô tả `sum`, `min`, `minBy`, `max`, `maxBy`
+- [Operators: Reduce](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/overview/#reduce)
 
 [Mục lục](../README.md) · [← 07. reduce](07-reduce.md) · [09. Keyed state →](09-keyed-state.md)

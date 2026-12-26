@@ -32,7 +32,7 @@ flowchart TD
 | `.returns(Types.TUPLE(Types.STRING, Types.INT))` | Khai báo kiểu cụ thể cho Flink khi Java lambda và generic không cung cấp đủ thông tin suy kiểu |
 | `.name(...)` và `.print("mapped")` | Đặt tên operator trong UI và tiền tố dòng kết quả ở sink |
 
-Kiểu `T` giúp Flink xác định serializer để chuyển và lưu dữ liệu trong runtime. Java type erasure có thể làm mất tham số kiểu generic khi Flink phân tích lambda. `returns(...)` bổ sung metadata, còn việc biến đổi giá trị nằm trong thân lambda. Nếu input chứa `bike-01,abc`, bước parse tốc độ sẽ ném `NumberFormatException`. Lab dùng CSV hợp lệ để tập trung vào hợp đồng 1 → 1 của `map`. [Data Types and Serialization](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/fault-tolerance/serialization/types_serialization/) · [DataStream operators](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/)
+Kiểu `T` giúp Flink xác định serializer để chuyển và lưu dữ liệu trong runtime. Java type erasure có thể làm mất tham số kiểu generic khi Flink phân tích lambda. `returns(...)` bổ sung metadata, còn việc biến đổi giá trị nằm trong thân lambda. Nếu input chứa `bike-01,abc`, bước parse tốc độ sẽ ném `NumberFormatException`. Lab dùng CSV hợp lệ để tập trung vào hợp đồng 1 → 1 của `map`. [Data Types and Serialization](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/fault-tolerance/serialization/types_serialization/) · [DataStream operators](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/overview/)
 
 ## Job này trên runtime
 
@@ -49,7 +49,7 @@ Source: Three CSV lines -> Map CSV to typed tuple -> Sink: Print to Std. Out
 | Subtask và thread | 1 | Thread `Source: Three CSV lines -> ... (1/1)#0` trên TaskManager |
 | Slot | 1 | Còn 1 slot trống trên TaskManager 2 slot |
 
-Lambda trong `map` được serialize cùng JobGraph, gửi tới TaskManager rồi được gọi ba lần, mỗi record một lần, trong cùng thread đó. Phần còn lại của `main()`, gồm `fromData(...)`, `.returns(...)` và `env.execute()`, chỉ chạy một lần ở client. [Bài 01 · Giải phẫu cluster](../01-cluster-anatomy/README.md)
+Lambda trong `map` được serialize cùng đồ thị job, gửi tới TaskManager rồi được gọi ba lần, mỗi record một lần, trong cùng thread đó. Phần còn lại của `main()`, gồm `fromData(...)`, `.returns(...)` và `env.execute()`, chỉ chạy một lần ở client. [Bài 01 · Giải phẫu cluster](../01-cluster-anatomy/README.md)
 
 ## Thực hành
 

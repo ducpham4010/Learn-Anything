@@ -150,6 +150,6 @@ Vào `too-late`. Window bị xóa khi watermark ≥ 9999 + 6000 = 15999. Record 
 
 ## Tài liệu
 
-- [Windows: Allowed Lateness](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/windows/#allowed-lateness)
+- [Windows: Allowed Lateness](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/windows/#allowed-lateness)
 
 [Mục lục](../README.md) · [← 13. Window function](13-window-function.md) · [15. union →](15-union.md)

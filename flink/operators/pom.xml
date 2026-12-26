@@ -9,8 +9,8 @@
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <flink.version>1.20.6</flink.version>
-        <log4j.version>2.24.3</log4j.version>
+        <flink.version>2.3.1</flink.version>
+        <log4j.version>2.25.3</log4j.version>
     </properties>
 
     <!--

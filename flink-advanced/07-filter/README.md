@@ -24,7 +24,7 @@ flowchart TD
 
 ### Tách quy tắc nghiệp vụ khỏi điều kiện biên
 
-Bộ dữ liệu `10, -1, 0, 200, 201` kiểm tra một giá trị trong khoảng, hai đầu mút và hai giá trị vượt biên. `>=` và `<=` thể hiện biên đóng. Đổi một toán tử sang `>` thì đầu mút tương ứng đổi nhánh nếu predicate reject cũng được cập nhật. Trong pipeline cần ghi lý do loại, có thể rẽ nhánh bằng `ProcessFunction` và side output để đánh giá điều kiện một lần. [DataStream operators](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/) · [Side outputs](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/side_output/)
+Bộ dữ liệu `10, -1, 0, 200, 201` kiểm tra một giá trị trong khoảng, hai đầu mút và hai giá trị vượt biên. `>=` và `<=` thể hiện biên đóng. Đổi một toán tử sang `>` thì đầu mút tương ứng đổi nhánh nếu predicate reject cũng được cập nhật. Trong pipeline cần ghi lý do loại, có thể rẽ nhánh bằng `ProcessFunction` và side output để đánh giá điều kiện một lần. [DataStream operators](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/overview/) · [Side outputs](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/side_output/)
 
 ## Job này trên runtime
 

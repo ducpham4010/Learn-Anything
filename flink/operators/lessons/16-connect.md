@@ -119,7 +119,7 @@ Không. Kết quả đã phát thì không sửa lại được. Limit mới ch�
 
 ## Tài liệu
 
-- [Operators: Connect, CoMap, CoFlatMap](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/#connect)
-- [Process Function: Low-level Joins](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/process_function/#low-level-joins)
+- [Operators: Connect, CoMap, CoFlatMap](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/overview/#connect)
+- [Process Function: Low-level Joins](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/process_function/#low-level-joins)
 
 [Mục lục](../README.md) · [← 15. union](15-union.md) · [17. Broadcast state →](17-broadcast-state.md)

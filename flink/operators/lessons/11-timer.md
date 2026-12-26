@@ -128,6 +128,6 @@ timer> bike-01 onTimer(17000) vì watermark=9223372036854775807 → im lặng 8 
 
 ## Tài liệu
 
-- [Process Function: Timers](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/process_function/#timers)
+- [Process Function: Timers](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/process_function/#timers)
 
 [Mục lục](../README.md) · [← 10. Watermark](10-watermark.md) · [12. Window assigner →](12-window-assigner.md)

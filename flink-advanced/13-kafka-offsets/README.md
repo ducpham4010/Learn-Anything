@@ -12,11 +12,11 @@ Bài này theo dõi một record từ Kafka đến Flink và trở lại Kafka. 
 
 | Khái niệm | Nơi xem | Ví dụ |
 | --- | --- | --- |
-| Partition và offset của record | Value do `WithKafkaPosition` tạo từ `ConsumerRecord` | `p=1,offset=2,third` nghĩa là record `third` nằm ở offset 2 của partition 1 bên input |
-| Offset đã commit của consumer group | `kafka-consumer-groups.sh --describe` | `CURRENT-OFFSET=3` trên partition 1 nghĩa là vị trí tiếp theo đã commit là 3 |
+| Partition và offset của record | Value do `WithKafkaPosition` tạo từ `ConsumerRecord` | `p=0,offset=2,third` nghĩa là record `third` nằm ở offset 2 của partition 0 bên input |
+| Offset đã commit của consumer group | `kafka-consumer-groups.sh --describe` | `CURRENT-OFFSET=3` trên partition 0 nghĩa là vị trí tiếp theo đã commit là 3 |
 | Vị trí source lưu trong snapshot Flink | Checkpoint/savepoint của job | Khi restore, Flink khôi phục split và vị trí đọc từ snapshot đó |
 
-Mỗi partition có một dãy offsets riêng. Producer trong bài gửi ba giá trị có cùng key `bike-01` nên chúng vào cùng partition theo partitioner mặc định. `KafkaSource` chuyển từng partition thành split và phân công cho reader subtasks. Giá trị đầu ra chứa **partition của input**. Kafka sink tạo key đầu ra `p=<partition>`, còn Kafka chọn partition của topic `results` theo key đó. [Flink Kafka Source](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/datastream/kafka/)
+Mỗi partition có một dãy offsets riêng. Producer trong bài gửi ba giá trị có cùng key `bike-01` nên chúng vào cùng partition theo partitioner mặc định. `KafkaSource` chuyển từng partition thành split và phân công cho reader subtasks. Giá trị đầu ra chứa **partition của input**. Kafka sink tạo key đầu ra `p=<partition>`, còn Kafka chọn partition của topic `results` theo key đó. [Flink Kafka Source](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/connectors/datastream/kafka/)
 
 ```mermaid
 flowchart TD
@@ -31,7 +31,7 @@ flowchart TD
 
 ### Code chọn vị trí khởi đầu ở đâu?
 
-`setStartingOffsets(...)` nhận kết quả từ `--start`. `earliest` bắt đầu ở offset sớm nhất còn trong broker, có thể lớn hơn 0 sau retention. `committed` lấy vị trí của `--group` khi khởi tạo job mới. Bài tắt Kafka auto-commit và bật checkpoint để KafkaSource commit tiến độ khi checkpoint hoàn tất. Lệnh cancel rồi submit lại trong bài minh họa **job mới từ offset Kafka**, còn bài 11 minh họa quá trình restore state của job từ snapshot. [Bài 15 · Checkpoint](../15-checkpoints/README.md)
+`setStartingOffsets(...)` nhận kết quả từ `--start`. `earliest` bắt đầu ở offset sớm nhất còn trong broker, có thể lớn hơn 0 sau retention. `committed` lấy vị trí của `--group` khi khởi tạo job mới. Bài tắt Kafka auto-commit và bật checkpoint để KafkaSource commit tiến độ khi checkpoint hoàn tất. Lệnh cancel rồi submit lại trong bài minh họa **job mới từ offset Kafka**, còn bài 15 minh họa quá trình restore state của job từ snapshot. [Bài 15 · Checkpoint](../15-checkpoints/README.md)
 
 ## Job này trên runtime
 

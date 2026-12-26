@@ -35,7 +35,7 @@ Vị trí key trong hình chỉ minh họa nguyên tắc phân công. Đọc ch�
 | Lần đầu có key | Đăng ký processing-time timer ở thời gian runtime hiện tại cộng 150 ms |
 | `onTimer(...)` | Đọc count của key khi callback chạy. Nếu record mới tới trong 150 ms, count có thể đã tăng |
 
-Processing-time timer dựa trên đồng hồ của runtime. Event-time timer chờ watermark tiến tới mốc đã đăng ký. Một timer của source hữu hạn có thể chưa kịp chạy khi toàn bộ job kết thúc. [Working with State](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/fault-tolerance/state/) · [ProcessFunction and Timers](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/process_function/)
+Processing-time timer dựa trên đồng hồ của runtime. Event-time timer chờ watermark tiến tới mốc đã đăng ký. Một timer của source hữu hạn có thể chưa kịp chạy khi toàn bộ job kết thúc. [Working with State](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/fault-tolerance/state/) · [ProcessFunction and Timers](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/process_function/)
 
 ## Job này trên runtime
 

@@ -165,7 +165,7 @@ out:6> bike-02 t=2000 speed=25
 
 ## Tài liệu
 
-- [DataStream API: anatomy of a Flink program](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/overview/#anatomy-of-a-flink-program)
-- [Flink Architecture](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/concepts/flink-architecture/)
+- [DataStream API: anatomy of a Flink program](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/overview/#anatomy-of-a-flink-program)
+- [Flink Architecture](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/concepts/flink-architecture/)
 
 [Mục lục](../README.md) · [01. map →](01-map.md)

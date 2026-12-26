@@ -123,6 +123,6 @@ parts> bike-03,5000,abc
 
 ## Tài liệu
 
-- [Operators: FlatMap](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/#flatmap)
+- [Operators: FlatMap](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/overview/#flatmap)
 
 [Mục lục](../README.md) · [← 01. map](01-map.md) · [03. filter →](03-filter.md)

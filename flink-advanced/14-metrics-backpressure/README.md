@@ -30,7 +30,7 @@ flowchart TD
 | `numRecordsOutPerSecond` | Throughput thực tế ở một task hoặc subtask, có thể thấp hơn source rate đặt trước |
 | `lab_processed` | Counter do map đăng ký và tăng sau mỗi record. Đọc hiệu hai mẫu của cùng subtask trong cùng lần chạy |
 
-Ba metric thời gian thường cộng xấp xỉ 1.000 ms/s khi có đủ mẫu. Counter tăng dần trong một lần chạy. Khi submit lại, ghi mẫu mới cho job đó. [Monitoring Back Pressure](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/monitoring/back_pressure/) · [Metrics](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/metrics/)
+Ba metric thời gian thường cộng xấp xỉ 1.000 ms/s khi có đủ mẫu. Counter tăng dần trong một lần chạy. Khi submit lại, ghi mẫu mới cho job đó. [Monitoring Back Pressure](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/ops/monitoring/back_pressure/) · [Metrics](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/ops/metrics/)
 
 ## Job này trên runtime
 

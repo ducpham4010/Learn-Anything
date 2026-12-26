@@ -113,7 +113,7 @@ Capacity 1 nghĩa là mỗi lúc chỉ có một request đang chờ; request sa
 
 ## Tài liệu
 
-- [Async I/O for External Data Access](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/asyncio/)
+- [Async I/O for External Data Access](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/asyncio/)
 
 ---
 

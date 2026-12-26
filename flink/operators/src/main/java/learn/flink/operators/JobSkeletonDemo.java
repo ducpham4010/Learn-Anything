@@ -1,9 +1,9 @@
 package learn.flink.operators;
 
 import org.apache.flink.api.common.JobExecutionResult;
-import org.apache.flink.api.java.utils.ParameterTool;
 import org.apache.flink.streaming.api.datastream.DataStream;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
+import org.apache.flink.util.ParameterTool;
 
 /**
  * Khung của mọi job DataStream: environment → source → transformation → sink → execute.

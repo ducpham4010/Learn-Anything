@@ -149,7 +149,7 @@ Bảng chủ xe được nạp 4 lần, mỗi subtask giữ một bản riêng t
 
 ## Tài liệu
 
-- [User-Defined Functions: Rich functions](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/user_defined_functions/#rich-functions)
-- [Parallel Execution](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/execution/parallel/)
+- [User-Defined Functions: Rich functions](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/user_defined_functions/#rich-functions)
+- [Parallel Execution](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/execution/parallel/)
 
 [Mục lục](../README.md) · [← 03. filter](03-filter.md) · [05. ProcessFunction và side output →](05-process-function.md)

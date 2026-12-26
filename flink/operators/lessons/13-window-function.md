@@ -153,6 +153,6 @@ fastest> bike-01 t=12000 speed=40
 
 ## Tài liệu
 
-- [Windows: Window Functions](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/windows/#window-functions)
+- [Windows: Window Functions](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/windows/#window-functions)
 
 [Mục lục](../README.md) · [← 12. Window assigner](12-window-assigner.md) · [14. Late data →](14-late-data.md)

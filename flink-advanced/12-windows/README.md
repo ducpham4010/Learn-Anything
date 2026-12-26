@@ -30,7 +30,7 @@ flowchart TD
     T -->|Chưa| N["Chờ event-time trigger"]
 ```
 
-**Watermark delay** quyết định tốc độ tiến của watermark. **Allowed lateness** quyết định giữ state cửa sổ bao lâu sau mốc phát đầu để nhận reading muộn. Lab giữ delay 2.000 ms ở cả hai lần để đo riêng tác động của allowed lateness. [Windows và late data](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/windows/) · [Bài 11 · Watermark](../11-watermarks/README.md)
+**Watermark delay** quyết định tốc độ tiến của watermark. **Allowed lateness** quyết định giữ state cửa sổ bao lâu sau mốc phát đầu để nhận reading muộn. Lab giữ delay 2.000 ms ở cả hai lần để đo riêng tác động của allowed lateness. [Windows và late data](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/windows/) · [Bài 11 · Watermark](../11-watermarks/README.md)
 
 ## Job này trên runtime
 

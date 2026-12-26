@@ -30,7 +30,7 @@ flowchart TD
 | Parallelism | `1 → 2` | Đổi số subtask thực thi |
 | Max parallelism | `128` | Giữ không gian key groups dùng để phân state |
 
-JobID mới phục vụ lần submit mới. Operator UID dùng để gắn state trong snapshot với operator qua hai lần submit. Kể cả UID khớp, schema và serializer của state vẫn phải tương thích. [Savepoints](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/state/savepoints/) · [Upgrading Applications](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/upgrading/)
+JobID mới phục vụ lần submit mới. Operator UID dùng để gắn state trong snapshot với operator qua hai lần submit. Kể cả UID khớp, schema và serializer của state vẫn phải tương thích. [Savepoints](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/ops/state/savepoints/) · [Upgrading Applications](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/ops/upgrading/)
 
 ## Job này trên runtime
 
@@ -92,7 +92,7 @@ docker compose exec -T jobmanager flink run -d -s "$SAVEPOINT" -p 2 \
   --state-uid count-per-device-v2
 ```
 
-Restore thất bại khi Flink không ánh xạ được keyed state từ snapshot tới operator có UID mới. Xem stderr hoặc tab **Exceptions**. Chạy lại câu lệnh restore với UID cũ để xác nhận snapshot vẫn dùng được. Nếu cả đường dẫn và UID đều đúng mà nâng cấp vẫn gặp lỗi, kiểm tra schema và serializer compatibility của state. [Upgrading Applications](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/ops/upgrading/)
+Restore thất bại khi Flink không ánh xạ được keyed state từ snapshot tới operator có UID mới. Xem stderr hoặc tab **Exceptions**. Chạy lại câu lệnh restore với UID cũ để xác nhận snapshot vẫn dùng được. Nếu cả đường dẫn và UID đều đúng mà nâng cấp vẫn gặp lỗi, kiểm tra schema và serializer compatibility của state. [Upgrading Applications](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/ops/upgrading/)
 
 ## Kiểm tra lần restore tốt và lần restore hỏng
 

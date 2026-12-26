@@ -18,7 +18,7 @@ Ba demo dùng chung dữ liệu:
 | `o-2` t=3000 amount=50 | `o-2` t=11000 cash | 8 giây, **qua mốc 10 giây** |
 | `o-3` t=12000 amount=70 | `o-3` t=13000 card | 1 giây |
 
-`Order` và `Payment` là Java `record`, khai báo ở [WindowJoinDemo.java dòng 21–25](../src/main/java/learn/flink/operators/WindowJoinDemo.java#L21-L25). Flink 1.20 xử lý `record` như POJO.
+`Order` và `Payment` là Java `record`, khai báo ở [WindowJoinDemo.java dòng 21–25](../src/main/java/learn/flink/operators/WindowJoinDemo.java#L21-L25). Flink 2.3 xử lý `record` như POJO.
 
 **Điều cần quan sát:** `o-2` được ghép ở cách nào và bị bỏ ở cách nào.
 
@@ -173,7 +173,7 @@ coGroup vẫn bị mốc window cắt như window join, nhưng nó **cho bạn b
 
 ## Tài liệu
 
-- [Joining: Window Join và Interval Join](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/joining/)
-- [Operators: Window CoGroup](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/#window-cogroup)
+- [Joining: Window Join và Interval Join](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/joining/)
+- [Operators: Window CoGroup](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/overview/#window-cogroup)
 
 [Mục lục](../README.md) · [← 17. Broadcast state](17-broadcast-state.md) · [19. Partitioning →](19-partitioning.md)

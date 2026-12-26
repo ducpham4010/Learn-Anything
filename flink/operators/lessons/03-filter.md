@@ -102,6 +102,6 @@ Ngoài ra, tốc độ đúng bằng 0, khi xe đứng yên, cũng sẽ bị b�
 
 ## Tài liệu
 
-- [Operators: Filter](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/#filter)
+- [Operators: Filter](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/overview/#filter)
 
 [Mục lục](../README.md) · [← 02. flatMap](02-flatmap.md) · [04. Rich function →](04-rich-function.md)

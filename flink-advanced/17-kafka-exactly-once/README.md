@@ -36,7 +36,7 @@ sequenceDiagram
 | `setTransactionalIdPrefix(...)` | Tạo namespace cho transaction IDs. Các job đang chạy chung broker cần prefix riêng |
 | `transaction.timeout.ms=180000` | Timeout producer của lab. Khi triển khai, phải tính khoảng cách giữa các lần commit, độ dài checkpoint, thời gian phục hồi và giới hạn broker |
 
-Trần đọc của consumer `read_committed` còn có thể bị giữ bởi một transaction mở sớm hơn trong cùng partition. Console consumer `read_uncommitted` cũng có thể thấy record thuộc transaction sau đó bị abort. Dùng marker mới để phép đo bám đúng lượt thử. [Kafka Sink Fault Tolerance](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/datastream/kafka/#fault-tolerance)
+Trần đọc của consumer `read_committed` còn có thể bị giữ bởi một transaction mở sớm hơn trong cùng partition. Console consumer `read_uncommitted` cũng có thể thấy record thuộc transaction sau đó bị abort. Dùng marker mới để phép đo bám đúng lượt thử. [Kafka Sink Fault Tolerance](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/connectors/datastream/kafka/#fault-tolerance)
 
 ## Job này trên runtime
 

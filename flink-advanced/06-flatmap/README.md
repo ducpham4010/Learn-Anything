@@ -10,7 +10,7 @@ Một Kafka message có thể chứa cả batch, ví dụ `bike-01|bike-02`. Job
 
 ## Hợp đồng 0 → nhiều của flatMap
 
-Hàm `flatMap(String batch, Collector<String> output)` có kiểu trả về `void`. Mỗi lần `output.collect(device)` phát một record. Hàm có thể gọi collector nhiều lần trong cùng một input hoặc kết thúc mà không gọi lần nào. Nếu dùng `map` trả `List<String>`, Flink nhìn thấy một **record kiểu list** trên mỗi input, kể cả list rỗng. Hai cách thiết kế sẽ tạo hợp đồng khác nhau cho operator kế tiếp. [DataStream operators](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/datastream/operators/overview/)
+Hàm `flatMap(String batch, Collector<String> output)` có kiểu trả về `void`. Mỗi lần `output.collect(device)` phát một record. Hàm có thể gọi collector nhiều lần trong cùng một input hoặc kết thúc mà không gọi lần nào. Nếu dùng `map` trả `List<String>`, Flink nhìn thấy một **record kiểu list** trên mỗi input, kể cả list rỗng. Hai cách thiết kế sẽ tạo hợp đồng khác nhau cho operator kế tiếp. [DataStream operators](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/dev/datastream/operators/overview/)
 
 ```mermaid
 flowchart TD
